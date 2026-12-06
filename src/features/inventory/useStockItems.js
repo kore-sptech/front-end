@@ -25,7 +25,7 @@ export function useStockItems({ productId } = {}) {
   const [items, setItems] = useState([]);
   const [productImage, setProductImage] = useState("");
   const [productName, setProductName] = useState("");
-  const [search, setSearch] = useState("");
+  //const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalElements, setTotalElements] = useState(0);
@@ -126,20 +126,21 @@ export function useStockItems({ productId } = {}) {
     [items.length, page, refresh],
   );
 
-  const visibleItems = items
-    .filter((item) => item?.seAtivo !== false)
-    .filter((item) =>
-      `${item.nome || ""} ${item.descricao || ""}`
-        .toLowerCase()
-        .includes(search.trim().toLowerCase()),
-    );
+    const visibleItems = items.filter((item) => item?.seAtivo !== false);
+  // const visibleItems = items
+  //   .filter((item) => item?.seAtivo !== false)
+  //   .filter((item) =>
+  //     `${item.nome || ""} ${item.descricao || ""}`
+  //       .toLowerCase()
+  //       .includes(search.trim().toLowerCase()),
+  //   );
 
   return {
     items: visibleItems,
     productImage,
     productName,
-    search,
-    setSearch,
+    //search,
+    //setSearch,
     remove,
     refresh,
     page,

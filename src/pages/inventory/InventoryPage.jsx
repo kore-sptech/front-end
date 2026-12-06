@@ -11,7 +11,7 @@ import EmptyState from "../../ui/molecules/EmptyState";
 import PageHeader from "../../ui/molecules/PageHeader";
 import Pagination from "../../ui/molecules/Pagination";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import SearchInput from "../../ui/molecules/SearchInput";
+//import SearchInput from "../../ui/molecules/SearchInput";
 import StockItemCard from "../../ui/molecules/StockItemCard";
 import { useState } from "react";
 import { useStockItems } from "../../features/inventory/useStockItems";
@@ -29,8 +29,8 @@ export default function InventoryPage() {
     items,
     productImage,
     productName,
-    search,
-    setSearch,
+    //search,
+    //setSearch,
     remove,
     page,
     setPage,
@@ -73,12 +73,12 @@ export default function InventoryPage() {
         }
         actions={
           <>
-            <SearchInput
+            {/* <SearchInput
               className="max-w-sm"
               value={search}
               onChange={setSearch}
               placeholder="Buscar item..."
-            />
+            /> */}
 
             <Button onClick={goToEntry}>
               <Plus size={20} /> Registrar
@@ -140,7 +140,7 @@ export default function InventoryPage() {
           next={<ChevronRight size={14} />}
         />
       </div>
-      
+
       <ConfirmDialog
         isOpen={isDeleteOpen}
         onClose={() => {
