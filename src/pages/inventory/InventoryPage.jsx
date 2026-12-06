@@ -9,7 +9,8 @@ import Button from "../../ui/atoms/Button";
 import ConfirmDialog from "../../ui/molecules/ConfirmDialog";
 import EmptyState from "../../ui/molecules/EmptyState";
 import PageHeader from "../../ui/molecules/PageHeader";
-import { Plus } from "lucide-react";
+import Pagination from "../../ui/molecules/Pagination";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import SearchInput from "../../ui/molecules/SearchInput";
 import StockItemCard from "../../ui/molecules/StockItemCard";
 import { useState } from "react";
@@ -24,8 +25,18 @@ export default function InventoryPage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const { items, productImage, productName, search, setSearch, remove } =
-    useStockItems({ productId: id });
+  const {
+    items,
+    productImage,
+    productName,
+    search,
+    setSearch,
+    remove,
+    page,
+    setPage,
+    totalPages,
+    totalElements,
+  } = useStockItems({ productId: id });
 
   const [pendingDelete, setPendingDelete] = useState(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -115,6 +126,21 @@ export default function InventoryPage() {
         )}
       </div>
 
+
+      <div className="flex flex-wrap items-center justify-between gap-4 px-4 pb-6 text-xs text-gray-500 sm:px-6">
+        <p>
+          {totalElements} {totalElements === 1 ? "item" : "itens"}
+        </p>
+
+        <Pagination
+          total={totalPages}
+          current={page}
+          onChange={setPage}
+          previous={<ChevronLeft size={14} />}
+          next={<ChevronRight size={14} />}
+        />
+      </div>
+      
       <ConfirmDialog
         isOpen={isDeleteOpen}
         onClose={() => {

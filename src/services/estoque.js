@@ -4,6 +4,10 @@ export function listarEstoque(produtoId) {
   return api.get(`/estoque/${produtoId}`);
 }
 
+export function listarEstoquePaginado(produtoId, parametros = {}) {
+  return api.get(`/estoque/${produtoId}/paginado`, { params: parametros });
+}
+
 export function adicionarEstoque(produtoId, quantidade, dados) {
   return api.post(`/estoque/${quantidade}/${produtoId}`, dados);
 }
