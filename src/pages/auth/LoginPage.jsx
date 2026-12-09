@@ -1,3 +1,4 @@
+import Form from "../../ui/molecules/Form";
 import { Link, useNavigate } from "react-router-dom";
 
 import AuthCard from "../../ui/molecules/AuthCard";
@@ -26,7 +27,7 @@ export default function LoginPage() {
   const onSubmit = async (event) => {
     event.preventDefault();
 
-    const emailError = email ? "" : "O campo de email é obrigatório.";
+    const emailError = email.trim() ? "" : "O campo de email é obrigatório.";
     const passwordError = password ? "" : "O campo de senha é obrigatório.";
 
     setErrors({ email: emailError, password: passwordError });
@@ -65,7 +66,7 @@ export default function LoginPage() {
           </>
         }
       >
-        <form onSubmit={onSubmit} className="flex flex-col gap-6">
+        <Form onSubmit={onSubmit} className="flex flex-col gap-6">
           <Field
             label="Email"
             controlId="login-email"
@@ -108,7 +109,7 @@ export default function LoginPage() {
           >
             ENTRAR
           </Button>
-        </form>
+        </Form>
       </AuthCard>
     </AuthLayout>
   );

@@ -4,8 +4,8 @@ export function listarTodosProdutos() {
   return api.get("/produtos");
 }
 
-export function listarProdutos(usuarioId) {
-  return api.get(`/produtos/${usuarioId}`);
+export function listarProdutos(usuarioId, config = {}) {
+  return api.get(`/produtos/${usuarioId}`, config);
 }
 
 export function listarProdutosPaginado(usuarioId, parametros = {}) {

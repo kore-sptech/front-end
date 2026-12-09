@@ -1,34 +1,30 @@
-import AlertRow from "./AlertRow";
+import { Link } from "react-router-dom";
 
-const ICON_TONES = {
-  Entrada: "text-green-400",
-  Agendamento: "text-[#48DCFC]",
-  Saida: "text-orange-400",
-  Lembrete: "text-gray-400",
-};
-
-/**
- * Molecule: notificação de atividade (usada no feed do dashboard).
- *
- * @param {object} props
- * @param {React.ComponentType} props.icon Componente de ícone (lucide).
- * @param {"Entrada"|"Agendamento"|"Saida"|"Lembrete"} props.tipo
- */
 export default function ActivityNotification({
   icon: Icon,
-  tipo,
   title,
   description,
   time,
+  to = "/notificacoes",
 }) {
   return (
-    <AlertRow
-      className="mb-3 w-20/21 rounded-2xl border border-l-5 bg-[#021134] p-5"
-      icon={Icon ? <Icon className={`h-12 w-12 ${ICON_TONES[tipo] ?? ""}`} /> : null}
-      iconClassName=""
-      title={title}
-      description={description}
-      time={time}
-    />
+    <article className="dashboard-activity">
+      <span className="dashboard-icon-tile" aria-hidden="true">
+        {Icon && <Icon size={15} />}
+      </span>
+      <div className="dashboard-activity-copy">
+        <p>
+          {title} {description && <span>{description}</span>}
+        </p>
+        <time>{time}</time>
+      </div>
+      <Link
+        to={to}
+        className="dashboard-small-button"
+        aria-label={`Ver: ${title}`}
+      >
+        Ver
+      </Link>
+    </article>
   );
 }

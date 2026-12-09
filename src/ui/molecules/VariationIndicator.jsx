@@ -13,11 +13,13 @@ export default function VariationIndicator({
   className = "",
 }) {
   const isPositive = value >= 0;
-  const resolvedTone = tone === "auto" ? (isPositive ? "positive" : "negative") : tone;
+  const resolvedTone =
+    tone === "auto" ? (isPositive ? "positive" : "negative") : tone;
 
   return (
     <p
-      className={`flex items-center gap-2 text-sm ${
+      data-tone={resolvedTone}
+      className={`kore-variation flex items-center gap-2 text-sm ${
         resolvedTone === "positive"
           ? "text-cyan-400"
           : resolvedTone === "negative"

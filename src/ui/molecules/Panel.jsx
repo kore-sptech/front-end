@@ -18,7 +18,7 @@ export default function Panel({
 }) {
   return (
     <section
-      className={`rounded-2xl border border-gray-800 bg-[#061639] p-8 ${className}`}
+      className={`kore-panel motion-surface rounded-2xl border border-gray-800 bg-[#061639] p-8 ${className}`}
     >
       {(title || actions) && (
         <header className="mb-6 flex items-center justify-between gap-4">

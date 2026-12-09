@@ -1,14 +1,13 @@
 import { useId } from "react";
 
 const TONES = {
-  neutral:
-    "border-gray-800 bg-[#000C24] text-gray-300 focus:border-cyan-400",
+  neutral: "border-gray-800 bg-[#000C24] text-gray-300 focus:border-cyan-400",
   auth: "border-gray-600 bg-[#0f1e41] text-white placeholder:text-gray-600 focus:border-cyan-400",
   invalid:
     "border-red-500 bg-[#000C24] text-white focus:border-red-400 shadow-[0_0_0_1px_rgba(239,68,68,0.3)]",
-  invalidAuth:
-    "border-red-500 bg-[#0f1e41] text-white focus:border-red-400",
-  transparent: "border-transparent bg-[#0A1A3D] text-white focus:border-cyan-400",
+  invalidAuth: "border-red-500 bg-[#0f1e41] text-white focus:border-red-400",
+  transparent:
+    "border-transparent bg-[#0A1A3D] text-white focus:border-cyan-400",
 };
 
 const WIDTHS = {
@@ -48,10 +47,11 @@ export default function Control({
     <Element
       id={controlId}
       aria-invalid={invalid || undefined}
+      data-tone={toneKey}
       aria-describedby={ariaDescribedBy}
       className={[
         WIDTHS[width] ?? WIDTHS.default,
-        "rounded-lg border px-4 py-3 text-sm text-white transition-all duration-200 placeholder:text-gray-600 focus:outline-none",
+        "kore-control motion-control rounded-lg border px-4 py-3 text-sm text-white transition-all duration-200 placeholder:text-gray-600 focus:outline-none",
         TONES[toneKey] ?? TONES.neutral,
         as === "textarea" ? "h-24 resize-y" : "",
         as === "select" ? "cursor-pointer appearance-none" : "",

@@ -5,12 +5,25 @@
  * @param {object[]} items Itens retornados por `/estoque/agendamento/{id}`.
  * @returns {Array<{produtoId: string|number, nome: string, itens: object[]}>}
  */
-export function groupStockByProduct(items = []) {
+export function groupStockByProduct(items = [], products = []) {
+  const productByItem = new Map(
+    products.flatMap((product) =>
+      (product.itens ?? []).map((item) => [String(item.id), product]),
+    ),
+  );
   return items.reduce((groups, item) => {
-    const produtoId = item.produtoId ?? item.produto?.id;
-    const productName = item.nomeProduto ?? item.produto?.nome ?? "Produto";
+    const product = productByItem.get(String(item.id));
+    const produtoId = item.produtoId ?? item.produto?.id ?? product?.id;
+    const productName =
+      item.nomeProduto ?? item.produto?.nome ?? product?.nome ?? "Produto";
+    if (produtoId == null)
+      throw new Error(
+        "Não foi possível identificar o produto de um material vinculado.",
+      );
 
-    const group = groups.find((candidate) => candidate.produtoId === produtoId);
+    const group = groups.find(
+      (candidate) => String(candidate.produtoId) === String(produtoId),
+    );
 
     if (group) {
       group.itens.push(item);

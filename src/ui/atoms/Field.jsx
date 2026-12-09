@@ -1,11 +1,8 @@
 import { AlertCircle } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-
-const SHAKE = "shake";
+import { cloneElement, isValidElement, useId } from "react";
 
 /**
- * Atom: campo de formulário com rótulo, ícone, mensagem de erro e animação de
- * "shake" sempre que a mensagem de erro muda de valor.
+ * Atom: campo de formulário com rótulo, ícone e mensagem de erro.
  *
  * @param {object} props
  * @param {React.ReactNode} props.label Rótulo do campo.
@@ -26,27 +23,36 @@ export default function Field({
   controlId,
   children,
 }) {
-  const [shaking, setShaking] = useState(false);
-  const previousError = useRef(undefined);
-
-  useEffect(() => {
-    if (error && error !== previousError.current) {
-      setShaking(true);
-    }
-    previousError.current = error;
-  }, [error]);
-
-  const describedBy = error && controlId ? `${controlId}-error` : undefined;
-  const control =
-    typeof children === "function"
-      ? children({ describedBy })
-      : children;
+  const generatedId = useId();
+  const fieldId = controlId ?? children?.props?.id ?? generatedId;
+  const describedBy = error ? `${fieldId}-error` : undefined;
+  const child =
+    typeof children === "function" ? children({ describedBy }) : children;
+  const control = isValidElement(child)
+    ? cloneElement(child, {
+        id: fieldId,
+        "aria-invalid":
+          Boolean(error) || child.props["aria-invalid"] || undefined,
+        "aria-describedby":
+          [child.props["aria-describedby"], describedBy]
+            .filter(Boolean)
+            .join(" ") || undefined,
+      })
+    : child;
 
   return (
-    <div className={className}>
+    <div
+      className={`kore-field ${className}`}
+      data-validation-field=""
+      data-validation-invalid={Boolean(error)}
+      role="group"
+      aria-labelledby={label ? `${fieldId}-label` : undefined}
+      aria-describedby={describedBy}
+    >
       {(label || hint) && (
         <label
-          htmlFor={controlId}
+          id={`${fieldId}-label`}
+          htmlFor={fieldId}
           className={[
             "mb-1.5 flex items-center justify-between text-xs font-bold tracking-widest uppercase",
             hideLabel ? "sr-only" : "text-gray-500",
@@ -64,10 +70,7 @@ export default function Field({
         </label>
       )}
 
-      <div
-        className={`relative ${shaking ? SHAKE : ""}`}
-        onAnimationEnd={() => setShaking(false)}
-      >
+      <div className="relative">
         {icon && (
           <span className="pointer-events-none absolute top-1/2 left-3 z-10 -translate-y-1/2 text-gray-600">
             {icon}

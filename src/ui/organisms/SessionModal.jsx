@@ -1,3 +1,4 @@
+import Form from "../molecules/Form";
 import {
   ArrowRight,
   BanknoteArrowUp,
@@ -75,7 +76,7 @@ export default function SessionModal({ isOpen, session, onClose, onSaved }) {
         title={form.isEditing ? "Editar Agendamento" : "Agendar Sessão"}
         description="Configure os detalhes do atendimento artístico."
       >
-        <form onSubmit={handleSubmit} className="custom-scrollbar max-h-[65vh] space-y-4 overflow-y-auto pr-2">
+        <Form onSubmit={handleSubmit} className="custom-scrollbar max-h-[65vh] space-y-4 overflow-y-auto pr-2">
           <div className="grid grid-cols-2 gap-4">
             <Field label="Cliente" error={form.errors.cliente} controlId="session-client">
               <Control
@@ -146,19 +147,17 @@ export default function SessionModal({ isOpen, session, onClose, onSaved }) {
               images={form.images}
               onAdd={form.openImagesPicker}
               onRemove={form.removeImage}
-              invalid={form.hasNoImage && form.imagesShaking}
-              shaking={form.imagesShaking}
-              onAnimationEnd={form.stopImagesShaking}
+              invalid={form.hasNoImage && Boolean(form.errors.referencias)}
               footer={
                 form.images.length > 0
                   ? `${form.images.length} imagem${form.images.length > 1 ? "ns" : ""} adicionada${form.images.length > 1 ? "s" : ""}`
                   : null
               }
               emptyError={
-                form.hasNoImage && form.imagesShaking ? (
+                form.hasNoImage && form.errors.referencias ? (
                   <span className="flex items-center gap-1.5">
                     <ImageOff size={12} className="text-red-500" />
-                    Adicione ao menos uma referência visual
+                    {form.errors.referencias}
                   </span>
                 ) : null
               }
@@ -256,7 +255,7 @@ export default function SessionModal({ isOpen, session, onClose, onSaved }) {
                   fullWidth
                   loading={form.isSaving}
                   loadingLabel="Salvando..."
-                  disabled={!form.canSubmit}
+                  disabled={form.isUploadingImages}
                   className="flex-1 tracking-widest uppercase"
                 >
                   <CalendarArrowUp size={16} />
@@ -297,7 +296,7 @@ export default function SessionModal({ isOpen, session, onClose, onSaved }) {
                 fullWidth
                 loading={form.isSaving}
                 loadingLabel="Salvando..."
-                disabled={!form.canSubmit}
+                disabled={form.isUploadingImages}
                 className="tracking-widest uppercase"
               >
                 <CalendarPlus size={16} />
@@ -311,7 +310,7 @@ export default function SessionModal({ isOpen, session, onClose, onSaved }) {
               )}
             </div>
           )}
-        </form>
+        </Form>
       </Modal>
 
       <MaterialPicker

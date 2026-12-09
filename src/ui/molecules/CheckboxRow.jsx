@@ -28,7 +28,7 @@ export default function CheckboxRow({
           onToggle?.();
         }
       }}
-      className={`flex cursor-pointer items-center gap-4 rounded-2xl border border-gray-700/50 bg-[#0A1A3D] p-4 transition-all hover:border-cyan-400/30 hover:bg-[#0f2352] ${className}`}
+      className={`kore-checkbox-row motion-checkbox flex cursor-pointer items-center gap-4 rounded-2xl border border-gray-700/50 bg-[#0A1A3D] p-4 transition-all hover:border-cyan-400/30 hover:bg-[#0f2352] ${className}`}
     >
       <div
         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 transition-all ${

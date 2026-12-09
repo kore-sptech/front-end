@@ -68,10 +68,9 @@ export default function ProductsPage() {
   ];
 
   return (
-    <main className="relative h-full w-full overflow-y-auto bg-[#000C24]">
+    <main className="kore-page relative h-full w-full overflow-y-auto bg-[#000C24]">
       <PageHeader
         title="PRODUTOS"
-        className="p-4 sm:p-6"
         subtitle={<Breadcrumbs items={buildProductTrail({ level: "list" })} />}
         actions={
           <>
@@ -92,13 +91,13 @@ export default function ProductsPage() {
 
       <FilterChips
         variant="chips"
-        className="px-4 pb-4 sm:px-6"
+        className="mb-6"
         options={categoryOptions}
         value={categoryId}
         onChange={setCategoryId}
       />
 
-      <div className="grid grid-cols-1 justify-items-center gap-6 px-4 pb-6 sm:grid-cols-2 sm:px-6 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="kore-product-grid motion-stagger grid grid-cols-1 justify-items-center gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {products.length === 0 ? (
           <EmptyState
             title={

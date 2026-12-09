@@ -1,3 +1,4 @@
+import Form from "../molecules/Form";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -145,7 +146,7 @@ function TransactionForm({ onClose, transaction = null, onSaved }) {
         </>
       }
     >
-      <form id="transaction-form" onSubmit={submit} className="space-y-4">
+      <Form id="transaction-form" onSubmit={submit} className="space-y-4">
         <Field label="Descrição" error={errors.name}>
           <Control
             type="text"
@@ -200,7 +201,7 @@ function TransactionForm({ onClose, transaction = null, onSaved }) {
             </Control>
           </Field>
         )}
-      </form>
+      </Form>
     </Modal>
   );
 }

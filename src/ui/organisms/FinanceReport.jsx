@@ -5,11 +5,12 @@ import ChartLegend from "../molecules/ChartLegend";
 import EmptyState from "../molecules/EmptyState";
 import Panel from "../molecules/Panel";
 import { formatCurrency } from "../../utils/formatters";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 
 const CATEGORY_COLORS = {
-  MATERIAS: "#22d3ee",
-  INSUMOS: "#334155",
-  OUTROS: "#1e293b",
+  MATERIAS: "#0db8d2",
+  INSUMOS: "#0d5066",
+  OUTROS: "#15324b",
 };
 
 const FALLBACK_COLOR = "#555";
@@ -26,7 +27,7 @@ export function BalanceCard({ metrics }) {
   const isPositive = variation >= 0;
 
   return (
-    <div className="relative col-span-8 overflow-hidden rounded-2xl border border-gray-800 bg-[#061639] p-8">
+    <div className="kore-balance motion-surface relative col-span-1 overflow-hidden rounded-2xl border border-gray-800 bg-[#061639] p-8 lg:col-span-8">
       <div className="absolute top-0 left-0 h-full w-1 bg-cyan-400" />
 
       <p className="mb-2 text-sm font-semibold text-gray-400 uppercase">
@@ -61,8 +62,8 @@ export function BalanceCard({ metrics }) {
  */
 export function CashflowCards({ metrics }) {
   return (
-    <div className="col-span-4 flex h-full flex-col justify-between gap-4">
-      <div className="flex h-full items-center justify-between rounded-2xl border border-gray-800 bg-[#061639] p-6">
+    <div className="kore-cashflow motion-stagger col-span-1 flex h-full flex-col justify-between gap-4 lg:col-span-4">
+      <div className="motion-surface flex h-full items-center justify-between rounded-2xl border border-gray-800 bg-[#061639] p-6">
         <div>
           <p className="text-xs text-gray-400 uppercase">Entradas</p>
           <p className="text-2xl font-bold">
@@ -75,7 +76,7 @@ export function CashflowCards({ metrics }) {
         </div>
       </div>
 
-      <div className="flex h-full items-center justify-between rounded-2xl border border-gray-800 bg-[#061639] p-6">
+      <div className="motion-surface flex h-full items-center justify-between rounded-2xl border border-gray-800 bg-[#061639] p-6">
         <div>
           <p className="text-xs text-gray-400 uppercase">Saídas</p>
           <p className="text-2xl font-bold text-red-400">
@@ -99,6 +100,7 @@ export function CashflowCards({ metrics }) {
  * @returns {React.ReactElement}
  */
 export function CategoryChart({ expenses = [] }) {
+  const reducedMotion = useReducedMotion();
   const slices = expenses.map((item) => ({
     name: item.categoria,
     value: item.percentual,
@@ -106,9 +108,13 @@ export function CategoryChart({ expenses = [] }) {
   }));
 
   return (
-    <Panel title="Gastos por categoria" className="col-span-4" bodyClassName="mt-6">
-      <div className="h-64">
-        <ResponsiveContainer width="100%" height="100%">
+    <Panel
+      title="Gastos por categoria"
+      className="col-span-1 lg:col-span-4"
+      bodyClassName="mt-6"
+    >
+      <div className="kore-chart h-64">
+        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <PieChart>
             <Pie
               data={slices}
@@ -116,6 +122,10 @@ export function CategoryChart({ expenses = [] }) {
               outerRadius={80}
               paddingAngle={5}
               dataKey="value"
+              stroke="#08162b"
+              isAnimationActive={!reducedMotion}
+              animationDuration={650}
+              animationEasing="ease-out"
             >
               {slices.map((slice) => (
                 <Cell key={`cell-${slice.name}`} fill={slice.color} />
@@ -149,7 +159,7 @@ export function RecentTransactions({ transactions = [], onSeeAll, onCreate }) {
   return (
     <Panel
       title="Transações recentes"
-      className="col-span-8"
+      className="col-span-1 lg:col-span-8"
       actions={
         <button
           type="button"
@@ -186,11 +196,13 @@ export function RecentTransactions({ transactions = [], onSeeAll, onCreate }) {
             return (
               <li
                 key={transaction.id}
-                className="flex items-center justify-between border-b border-gray-800 py-3"
+                className="motion-table-row flex items-center justify-between border-b border-gray-800 py-3"
               >
                 <div>
                   <p className="text-sm font-semibold">{transaction.nome}</p>
-                  <p className="text-xs text-gray-500">{transaction.categoria}</p>
+                  <p className="text-xs text-gray-500">
+                    {transaction.categoria}
+                  </p>
                 </div>
 
                 <span

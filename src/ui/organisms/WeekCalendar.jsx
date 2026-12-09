@@ -44,12 +44,12 @@ export default function WeekCalendar({
   }, []);
 
   return (
-    <section className="flex h-full w-full grow flex-col overflow-hidden rounded-3xl border border-[#3C494D]/10 bg-[#0A1A3D]">
+    <section className="kore-week-calendar motion-surface flex h-full w-full grow flex-col overflow-hidden rounded-3xl border border-[#3C494D]/10 bg-[#0A1A3D]">
       <WeekHeader weekDays={weekDays} />
 
       <div
         ref={scrollRef}
-        className="flex grow overflow-y-auto [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#48DCFC] hover:[&::-webkit-scrollbar-thumb]:bg-[#48DCFC] [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#48DCFC]/20"
+        className="kore-week-body flex grow overflow-y-auto [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#48DCFC] hover:[&::-webkit-scrollbar-thumb]:bg-[#48DCFC] [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#48DCFC]/20"
       >
         <TimeColumn />
 
@@ -60,7 +60,7 @@ export default function WeekCalendar({
           {Array.from({ length: TOTAL_HOURS * 7 }, (_, index) => (
             <div
               key={index}
-              className="border-r border-b border-[#3C494D]/35"
+              className="kore-week-cell border-r border-b border-[#3C494D]/35"
               style={{ minHeight: ROW_HEIGHT_PX }}
             />
           ))}
@@ -77,10 +77,10 @@ export default function WeekCalendar({
                 session={session}
                 tone={resolveSessionTone(session.status)}
                 startHour={start.getHours() + start.getMinutes() / 60}
-                durationHours={
-                  differenceInMinutes(end, start) / 60 || 0.5
+                durationHours={differenceInMinutes(end, start) / 60 || 0.5}
+                column={
+                  DAY_COLUMN_INDEX[DAY_LABEL_BY_INDEX[start.getDay()]] ?? 0
                 }
-                column={DAY_COLUMN_INDEX[DAY_LABEL_BY_INDEX[start.getDay()]] ?? 0}
                 onOpen={() => onSelectSession(session)}
                 onCancel={
                   session.status === "PENDENTE" && onRequestCancel

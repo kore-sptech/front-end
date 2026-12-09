@@ -1,3 +1,4 @@
+import Form from "../../ui/molecules/Form";
 import { Link, useNavigate } from "react-router-dom";
 
 import AuthCard from "../../ui/molecules/AuthCard";
@@ -25,12 +26,14 @@ const EMPTY_VALUES = {
 function validateSignUp(values) {
   const errors = {};
 
-  if (!values.name) errors.name = "O campo de nome é obrigatório.";
-  if (!values.email) errors.email = "O campo de email é obrigatório.";
+  if (!values.name.trim()) errors.name = "O campo de nome é obrigatório.";
+  if (!values.email.trim()) errors.email = "O campo de email é obrigatório.";
   else if (!values.email.includes("@"))
     errors.email = "Por favor, insira um email válido.";
 
   if (!values.password) errors.password = "O campo de senha é obrigatório.";
+  if (!values.confirmPassword)
+    errors.confirmPassword = "Confirme sua senha.";
   else if (values.password !== values.confirmPassword)
     errors.confirmPassword = "As senhas não coincidem. Tente novamente.";
 
@@ -109,7 +112,7 @@ export default function SignUpPage() {
           </>
         }
       >
-        <form onSubmit={onSubmit} className="flex flex-col gap-6">
+        <Form onSubmit={onSubmit} className="flex flex-col gap-6">
           <Field
             label="Nome"
             controlId="signup-name"
@@ -188,7 +191,7 @@ export default function SignUpPage() {
           >
             Cadastrar
           </Button>
-        </form>
+        </Form>
       </AuthCard>
     </AuthLayout>
   );

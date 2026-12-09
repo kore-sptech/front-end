@@ -1,0 +1,15 @@
+[data-validation-field] {
+  border-radius: 9px;
+}
+
+.kore-field[data-validation-invalid="true"] > label {
+  color: #fda4af;
+}
+
+.kore-field[data-validation-invalid="true"] :is(input, select, textarea) {
+  border-color: #fb7185;
+}
+
+.kore-control[aria-invalid="true"] {
+  border-color: #fb7185;
+}

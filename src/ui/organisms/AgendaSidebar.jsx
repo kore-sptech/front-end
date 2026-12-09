@@ -40,7 +40,7 @@ export default function AgendaSidebar({
     .slice(0, MAX_UPCOMING);
 
   return (
-    <aside className="h-full grow">
+    <aside className="kore-agenda-sidebar motion-surface h-full grow">
       <MiniCalendar selected={selectedDate} onSelect={onSelectDate} />
 
       <h2 className="mb-3 text-lg font-semibold">Proximas Sessões</h2>

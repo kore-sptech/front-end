@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 
 import IconButton from "../atoms/IconButton";
+import { usePresence } from "../../hooks/usePresence";
 
 const WIDTHS = {
   sm: "max-w-md",
@@ -42,6 +43,8 @@ export default function Modal({
   className = "",
   children,
 }) {
+  const isPresent = usePresence(isOpen);
+
   useEffect(() => {
     if (!isOpen) return undefined;
 
@@ -54,19 +57,22 @@ export default function Modal({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isPresent) return null;
 
   return createPortal(
     <div
-      className={`fixed inset-0 ${Z_INDEX[size] ?? Z_INDEX.sm} flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm`}
-      onClick={dismissible ? onClose : undefined}
+      className={`motion-modal fixed inset-0 ${Z_INDEX[size] ?? Z_INDEX.sm} flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm`}
+      data-state={isOpen ? "open" : "closed"}
+      aria-hidden={!isOpen || undefined}
+      inert={!isOpen || undefined}
+      onClick={isOpen && dismissible ? onClose : undefined}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={typeof title === "string" ? title : undefined}
         onClick={(event) => event.stopPropagation()}
-        className={`relative w-full ${WIDTHS[size] ?? WIDTHS.sm} rounded-2xl border border-gray-800 bg-[#061639] p-8 shadow-2xl ${className}`}
+        className={`kore-dialog motion-modal-panel relative w-full ${WIDTHS[size] ?? WIDTHS.sm} rounded-2xl border border-gray-800 bg-[#061639] p-8 shadow-2xl ${className}`}
       >
         <IconButton
           onClick={onClose}
@@ -77,7 +83,7 @@ export default function Modal({
           <X size={22} />
         </IconButton>
 
-        <div className="mb-6">
+        <div className="kore-dialog-header mb-6">
           <h2 className="text-center text-2xl font-bold text-cyan-400">
             {title}
           </h2>
@@ -90,7 +96,9 @@ export default function Modal({
 
         {children}
 
-        {footer && <div className="mt-6 flex gap-3">{footer}</div>}
+        {footer && (
+          <div className="kore-dialog-footer mt-6 flex gap-3">{footer}</div>
+        )}
       </div>
     </div>,
     document.body,

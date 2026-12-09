@@ -58,7 +58,7 @@ export default function SessionEventBlock({
             onOpen();
           }
         }}
-        className={`flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden rounded-lg border-l-4 p-2 pl-4 ${
+        className={`motion-calendar-event flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden rounded-lg border-l-4 p-2 pl-4 ${
           tone.bg
         } ${tone.border} ${tone.extra ?? ""}`}
       >

@@ -22,10 +22,10 @@ export default function AuthenticatedLayout() {
   };
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#000C24]">
+    <div className="kore-app flex h-screen w-full overflow-hidden bg-[#000C24]">
       <Sidebar onRequestLogout={() => setIsLogoutOpen(true)} />
 
-      <main className="min-w-0 grow overflow-hidden">
+      <main className="motion-route-outlet min-w-0 grow overflow-hidden">
         <Outlet />
       </main>
 

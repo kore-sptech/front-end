@@ -20,11 +20,12 @@ export default function SessionCardRow({
   tone,
   className = "",
 }) {
-  const unit = hoursUntil === 1 ? "hora" : hoursUntil === 0 ? "minutos" : "horas";
+  const unit =
+    hoursUntil === 1 ? "hora" : hoursUntil === 0 ? "minutos" : "horas";
 
   return (
     <div
-      className={`flex w-full justify-between rounded-xl border-l-4 p-3 ${tone.bg} ${tone.border} ${className}`}
+      className={`kore-session-row flex w-full justify-between rounded-xl border-l-4 p-3 ${tone.bg} ${tone.border} ${className}`}
     >
       <div className="flex items-center gap-4">
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5">

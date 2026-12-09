@@ -17,7 +17,7 @@ export default function PageHeader({
 }) {
   return (
     <header
-      className={`flex w-full flex-col gap-4 lg:flex-row lg:items-center lg:justify-between ${className}`}
+      className={`kore-page-header motion-page-header flex w-full flex-col gap-4 lg:flex-row lg:items-center lg:justify-between ${className}`}
     >
       <div className="flex flex-col gap-2">
         <h1 className={`text-4xl font-bold text-[#DAE2FF] ${titleClassName}`}>
@@ -30,7 +30,9 @@ export default function PageHeader({
       {children}
 
       {actions && (
-        <div className="flex items-center gap-3">{actions}</div>
+        <div className="kore-page-actions flex items-center gap-3">
+          {actions}
+        </div>
       )}
     </header>
   );

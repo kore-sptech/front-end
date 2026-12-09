@@ -19,6 +19,7 @@ export function saveSession(session) {
   localStorage.setItem("nome", session.nome);
   localStorage.setItem("token", session.token);
   localStorage.setItem("usuarioId", String(session.id));
+  window.dispatchEvent(new Event("kore:session-changed"));
 }
 
 export function isTokenValido(token) {
@@ -38,4 +39,5 @@ export function isAutenticado() {
 
 export function logout() {
   CHAVES_SESSAO.forEach((chave) => localStorage.removeItem(chave));
+  window.dispatchEvent(new Event("kore:session-changed"));
 }

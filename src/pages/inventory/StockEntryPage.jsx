@@ -1,3 +1,4 @@
+import Form from "../../ui/molecules/Form";
 import {
   buildProductTrail,
   productStockRoute,
@@ -39,8 +40,8 @@ export default function StockEntryPage() {
   };
 
   return (
-    <main className="h-full w-full overflow-y-auto bg-[#000C24] text-[#DAE2FF]">
-      <div className="flex flex-col gap-2 p-6">
+    <main className="kore-page h-full w-full overflow-y-auto bg-[#000C24] text-[#DAE2FF]">
+      <div className="kore-form-header flex flex-col gap-2">
         <h1 className="text-4xl font-bold">ADICIONAR ESTOQUE</h1>
         <span className="block h-1 w-12 rounded-3xl bg-[#48DCFC]" />
 
@@ -53,8 +54,8 @@ export default function StockEntryPage() {
         />
       </div>
 
-      <div className="flex justify-center px-6 pb-6">
-        <form onSubmit={onSubmit}>
+      <div className="flex justify-center">
+        <Form onSubmit={onSubmit} className="kore-stock-entry-form">
           <Panel
             className="max-w-2xl grow text-[#BBC9CD]"
             bodyClassName="flex flex-col"
@@ -94,12 +95,15 @@ export default function StockEntryPage() {
                 invalid={Boolean(errors.unitPrice)}
                 onChange={(event) => {
                   const digits = event.target.value.replace(/\D/g, "");
-                  change("unitPrice", digits ? (Number(digits) / 100).toFixed(2) : "");
+                  change(
+                    "unitPrice",
+                    digits ? (Number(digits) / 100).toFixed(2) : "",
+                  );
                 }}
               />
             </Field>
 
-            <label className="mt-4 flex items-center gap-3 cursor-pointer">
+            <label className="mt-4 flex cursor-pointer items-center gap-3">
               <input
                 type="checkbox"
                 className="toggle toggle-primary"
@@ -131,7 +135,7 @@ export default function StockEntryPage() {
               </Button>
             </div>
           </Panel>
-        </form>
+        </Form>
       </div>
     </main>
   );

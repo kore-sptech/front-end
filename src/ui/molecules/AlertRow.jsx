@@ -20,7 +20,7 @@ export default function AlertRow({
 }) {
   return (
     <div
-      className={`flex w-full items-start justify-between rounded-xl border border-gray-800/40 bg-[#061639] p-4 ${className}`}
+      className={`kore-alert motion-surface flex w-full items-start justify-between rounded-xl border border-gray-800/40 bg-[#061639] p-4 ${className}`}
     >
       <div className="flex gap-4">
         <div

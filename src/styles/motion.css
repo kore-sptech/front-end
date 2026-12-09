@@ -1,0 +1,392 @@
+:root {
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fast: 180ms;
+  --motion-normal: 320ms;
+}
+
+@keyframes kore-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kore-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kore-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kore-dialog-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@keyframes kore-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes kore-line-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes kore-check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.motion-route-outlet > * {
+  animation: kore-fade-in 280ms ease-out backwards;
+}
+
+:is(
+  .motion-surface,
+  .dashboard-panel,
+  .dashboard-stock-alert,
+  .dashboard-activity
+) {
+  animation: kore-rise-in 440ms var(--motion-ease) var(--motion-delay, 0ms)
+    backwards;
+  transition:
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-normal) ease;
+}
+
+:is(
+    .motion-stagger,
+    .dashboard-kpis,
+    .dashboard-column,
+    .dashboard-alert-list,
+    .dashboard-activity-list
+  )
+  > :nth-child(2) {
+  --motion-delay: 45ms;
+}
+:is(
+    .motion-stagger,
+    .dashboard-kpis,
+    .dashboard-column,
+    .dashboard-alert-list,
+    .dashboard-activity-list
+  )
+  > :nth-child(3) {
+  --motion-delay: 90ms;
+}
+:is(
+    .motion-stagger,
+    .dashboard-kpis,
+    .dashboard-column,
+    .dashboard-alert-list,
+    .dashboard-activity-list
+  )
+  > :nth-child(4) {
+  --motion-delay: 135ms;
+}
+:is(
+    .motion-stagger,
+    .dashboard-kpis,
+    .dashboard-column,
+    .dashboard-alert-list,
+    .dashboard-activity-list
+  )
+  > :nth-child(5) {
+  --motion-delay: 180ms;
+}
+:is(
+    .motion-stagger,
+    .dashboard-kpis,
+    .dashboard-column,
+    .dashboard-alert-list,
+    .dashboard-activity-list
+  )
+  > :nth-child(n + 6) {
+  --motion-delay: 225ms;
+}
+
+.motion-page-header > div:first-child > span,
+.kore-form-header > span,
+.dashboard-header h1 + span {
+  transform-origin: left center;
+  animation: kore-line-in 520ms var(--motion-ease) 100ms backwards;
+}
+
+.motion-auth-background {
+  animation: kore-fade-in 900ms ease-out backwards;
+}
+.motion-auth-copy {
+  animation: kore-rise-in 650ms var(--motion-ease) 100ms backwards;
+}
+.motion-auth-card {
+  animation: kore-rise-in 650ms var(--motion-ease) 160ms backwards;
+}
+.motion-auth-card a {
+  transition:
+    color var(--motion-fast) ease,
+    text-shadow var(--motion-fast) ease;
+}
+
+.motion-modal {
+  animation: kore-fade-in 180ms ease-out backwards;
+}
+.motion-modal-panel {
+  animation: kore-dialog-in 280ms var(--motion-ease) backwards;
+}
+.motion-modal[data-state="closed"] {
+  pointer-events: none;
+  animation: kore-fade-out 160ms ease-in forwards;
+}
+.motion-modal[data-state="closed"] .motion-modal-panel {
+  animation: kore-dialog-out 160ms ease-in forwards;
+}
+
+:is(
+  .motion-button,
+  .motion-icon-button,
+  .motion-chip,
+  .dashboard-small-button,
+  .dashboard-text-link
+) {
+  transition-property:
+    translate, scale, background-color, border-color, color, box-shadow,
+    opacity, filter;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--motion-ease);
+}
+
+.motion-icon-button > svg {
+  transition:
+    rotate var(--motion-normal) var(--motion-ease),
+    scale var(--motion-fast) var(--motion-ease);
+}
+
+:is(
+    .motion-button,
+    .motion-icon-button,
+    .motion-chip,
+    .dashboard-small-button
+  ):not(:disabled):not([aria-disabled="true"]):active {
+  scale: 0.97;
+  translate: 0 0;
+}
+
+.motion-control,
+.motion-search {
+  transition:
+    border-color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease,
+    box-shadow var(--motion-normal) ease;
+}
+
+.motion-control:focus:not([aria-invalid="true"]) {
+  box-shadow: 0 0 0 3px #48dcfc12;
+}
+.motion-search:focus-within {
+  box-shadow: 0 0 0 2px #48dcfc45;
+}
+.motion-search > svg {
+  transition:
+    color var(--motion-fast) ease,
+    opacity var(--motion-fast) ease;
+}
+.motion-search:focus-within > svg {
+  color: #48dcfc;
+  opacity: 1;
+}
+
+.motion-card-interactive {
+  transition:
+    translate var(--motion-normal) var(--motion-ease),
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-normal) ease;
+}
+
+.motion-card > figure {
+  overflow: hidden;
+  border-radius: 12px;
+}
+.motion-card > figure > img {
+  transition: scale 550ms var(--motion-ease);
+}
+.motion-card-interactive:focus-visible {
+  outline: 2px solid #48dcfc;
+  outline-offset: 3px;
+}
+
+.motion-sidebar,
+.motion-sidebar-space {
+  transition-property: width, padding, background-color, border-color;
+  transition-duration: var(--motion-normal);
+  transition-timing-function: var(--motion-ease);
+}
+
+.motion-sidebar .sidebar-brand,
+.motion-sidebar .motion-nav-link > span {
+  transition-timing-function: var(--motion-ease);
+}
+.motion-sidebar .motion-nav-link {
+  transition:
+    translate var(--motion-normal) var(--motion-ease),
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    color var(--motion-fast) ease;
+}
+.motion-nav-link > svg {
+  transition:
+    scale var(--motion-normal) var(--motion-ease),
+    color var(--motion-fast) ease;
+}
+.motion-nav-link[aria-current="page"] > svg {
+  animation: kore-check-in 280ms var(--motion-ease) backwards;
+}
+
+.motion-checkbox {
+  transition:
+    border-color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
+}
+.motion-checkbox[aria-checked="true"] svg {
+  animation: kore-check-in 220ms var(--motion-ease) backwards;
+}
+.motion-calendar-event {
+  animation: kore-fade-in 300ms ease-out backwards;
+  transition:
+    filter var(--motion-fast) ease,
+    box-shadow var(--motion-normal) ease;
+}
+.motion-table-row {
+  animation: kore-fade-in 280ms ease-out backwards;
+  transition: background-color var(--motion-fast) ease;
+}
+
+.motion-progress > div,
+.dashboard-occupancy > div > span {
+  transform-origin: left center;
+  animation: kore-line-in 700ms var(--motion-ease) 120ms backwards;
+  transition: width 600ms var(--motion-ease);
+}
+
+.motion-calendar .rdp-day_button,
+.motion-calendar .rdp-button_previous,
+.motion-calendar .rdp-button_next {
+  transition:
+    background-color var(--motion-fast) ease,
+    color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(
+      .motion-button,
+      .motion-icon-button,
+      .motion-chip,
+      .dashboard-small-button
+    ):not(:disabled):not([aria-disabled="true"]):not([data-loading]):hover {
+    translate: 0 -2px;
+  }
+  .motion-icon-button:not(:disabled):hover > svg {
+    rotate: 7deg;
+  }
+  .motion-card-interactive:hover {
+    translate: 0 -4px;
+    border-color: #48dcfc40;
+    box-shadow:
+      0 14px 32px #000c2430,
+      0 0 20px #48dcfc0a;
+  }
+  .motion-card-interactive:hover > figure > img {
+    scale: 1.035;
+  }
+  .motion-sidebar .motion-nav-link:hover {
+    translate: 3px 0;
+  }
+  .motion-sidebar .motion-nav-link:hover > svg {
+    scale: 1.08;
+  }
+  .motion-sidebar[data-collapsed="true"] .motion-nav-link:hover {
+    translate: 0 0;
+  }
+  .motion-auth-card a:hover {
+    text-shadow: 0 0 14px #48dcfc50;
+  }
+  .motion-calendar-event:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 3px 12px #000c2430;
+  }
+  .motion-table-row:hover {
+    background-color: #48dcfc06;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  :is(
+    .motion-button,
+    .motion-icon-button,
+    .motion-chip,
+    .motion-card-interactive,
+    .motion-nav-link,
+    .dashboard-small-button
+  ) {
+    translate: none !important;
+    scale: none !important;
+  }
+  .motion-icon-button > svg,
+  .motion-nav-link > svg {
+    rotate: none !important;
+    scale: none !important;
+  }
+  .motion-card-interactive > figure > img {
+    scale: none !important;
+  }
+}

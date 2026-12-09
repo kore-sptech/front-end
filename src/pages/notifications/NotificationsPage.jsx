@@ -41,7 +41,7 @@ function AlertSummary({ summary }) {
         {SUMMARY_ROWS.map((row) => (
           <div
             key={row.key}
-            className="flex items-center justify-between rounded-xl bg-[#021134] px-5 py-4"
+            className="kore-summary-row flex items-center justify-between rounded-xl bg-[#021134] px-5 py-4"
           >
             <span
               className={`text-xs font-bold tracking-wider uppercase ${row.valueClassName}`}
@@ -81,7 +81,7 @@ export default function NotificationsPage() {
   } = useNotificationFeed(notifications);
 
   return (
-    <main className="h-full w-full overflow-auto bg-[#000C24] p-6 text-[#DAE2FF]">
+    <main className="kore-page h-full w-full overflow-auto bg-[#000C24] p-6 text-[#DAE2FF]">
       <PageHeader
         title="NOTIFICAÇÕES"
         actions={
@@ -93,10 +93,10 @@ export default function NotificationsPage() {
         }
       />
 
-      <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+      <div className="kore-notifications-grid grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-8">
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-gray-800 bg-[#061639] p-12 text-gray-400">
+            <div className="kore-panel flex flex-col items-center justify-center gap-3 rounded-2xl border border-gray-800 bg-[#061639] p-12 text-gray-400">
               <Spinner
                 size="lg"
                 className="text-[#22D3EE]"
@@ -107,7 +107,7 @@ export default function NotificationsPage() {
               </span>
             </div>
           ) : visibleItems.length === 0 ? (
-            <div className="rounded-2xl border border-gray-800 bg-[#061639] p-8 text-center text-gray-400">
+            <div className="kore-panel rounded-2xl border border-gray-800 bg-[#061639] p-8 text-center text-gray-400">
               {notifications.length === 0
                 ? "Nenhuma notificação encontrada no momento. Notificações do sistema aparecerão aqui."
                 : "Nenhuma notificação encontrada para este filtro."}
@@ -128,7 +128,7 @@ export default function NotificationsPage() {
         </div>
       </div>
 
-      <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-gray-800/50 pt-6 text-xs font-semibold tracking-wider text-gray-500 uppercase">
+      <footer className="kore-list-footer mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-gray-800/50 pt-6 text-xs font-semibold tracking-wider text-gray-500 uppercase">
         <div>
           Exibindo {firstItem} - {lastItem} de {total} notificações no sistema
         </div>

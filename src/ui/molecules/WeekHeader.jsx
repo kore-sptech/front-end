@@ -10,7 +10,7 @@ import { isSameDay } from "date-fns";
  */
 export default function WeekHeader({ weekDays = [], today = new Date() }) {
   return (
-    <div className="grid shrink-0 grid-cols-[80px_repeat(7,1fr)] overflow-hidden rounded-t-3xl border-b border-[#3C494D]/10">
+    <div className="kore-week-header grid shrink-0 grid-cols-[80px_repeat(7,1fr)] overflow-hidden rounded-t-3xl border-b border-[#3C494D]/10">
       <div className="flex items-center justify-center border-r border-[#3C494D]/10 bg-[#1A294C]/50 p-3">
         <Clock width={15} height={15} />
       </div>

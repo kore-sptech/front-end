@@ -6,7 +6,7 @@
  */
 export default function ChartLegend({ items = [], className = "" }) {
   return (
-    <div className={`mt-4 space-y-2 ${className}`}>
+    <div className={`kore-chart-legend mt-4 space-y-2 ${className}`}>
       {items.map((item) => (
         <div key={item.name} className="flex justify-between text-sm">
           <span className="flex items-center gap-2">

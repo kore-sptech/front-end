@@ -1,7 +1,7 @@
 import { buildVisiblePages } from "../../utils/pagination";
 
 const BUTTON_BASE =
-  "flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-xs font-bold tracking-wider transition-all";
+  "motion-button flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-xs font-bold tracking-wider transition-all";
 
 /**
  * Molecule: paginação com reticências.
@@ -28,7 +28,10 @@ export default function Pagination({
   };
 
   return (
-    <nav className={`flex items-center gap-1 ${className}`} aria-label="Paginação">
+    <nav
+      className={`flex items-center gap-1 ${className}`}
+      aria-label="Paginação"
+    >
       <button
         type="button"
         onClick={() => goTo(current - 1)}

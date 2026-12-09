@@ -58,10 +58,9 @@ export default function InventoryPage() {
   };
 
   return (
-    <main className="h-full w-full overflow-y-auto bg-[#000C24] text-[#DAE2FF]">
+    <main className="kore-page h-full w-full overflow-y-auto bg-[#000C24] text-[#DAE2FF]">
       <PageHeader
         title="ESTOQUE"
-        className="p-4 sm:p-6"
         subtitle={
           <Breadcrumbs
             items={buildProductTrail({
@@ -87,7 +86,7 @@ export default function InventoryPage() {
         }
       />
 
-      <div className="grid grid-cols-1 justify-items-center gap-6 px-4 pb-6 sm:grid-cols-2 sm:px-6 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="kore-product-grid motion-stagger grid grid-cols-1 justify-items-center gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {items.length === 0 ? (
           <EmptyState
             title="NENHUM ITEM NO ESTOQUE!"
@@ -102,9 +101,12 @@ export default function InventoryPage() {
             const now = new Date();
             const fifteenDays = new Date();
             fifteenDays.setDate(now.getDate() + 15);
-            const valDate = item.dataValidade ? new Date(item.dataValidade) : null;
+            const valDate = item.dataValidade
+              ? new Date(item.dataValidade)
+              : null;
             const isExpired = valDate && valDate < now;
-            const isNearExpiry = valDate && valDate >= now && valDate <= fifteenDays;
+            const isNearExpiry =
+              valDate && valDate >= now && valDate <= fifteenDays;
 
             return (
               <StockItemCard

@@ -62,19 +62,27 @@ export default function TransactionsPage() {
       t.dataCriacao ? new Date(t.dataCriacao).toLocaleDateString("pt-BR") : "",
     ]);
 
-    const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-    const blob = new Blob(["﻿" + csvContent], { type: "text/csv;charset=utf-8;" });
+    const csvContent = [
+      headers.join(","),
+      ...rows.map((r) => r.join(",")),
+    ].join("\n");
+    const blob = new Blob(["﻿" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
-    link.setAttribute("download", `relatorio_financeiro_kore_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute(
+      "download",
+      `relatorio_financeiro_kore_${new Date().toISOString().slice(0, 10)}.csv`,
+    );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
   return (
-    <main className="h-full w-full overflow-auto bg-[#000C24] p-6 text-white">
+    <main className="kore-page h-full w-full overflow-auto bg-[#000C24] p-6 text-white">
       <PageHeader
         title="TRANSAÇÕES FINANCEIRAS"
         className="mb-6"
@@ -87,8 +95,8 @@ export default function TransactionsPage() {
 
       <FinanceMetrics metrics={metrics} />
 
-      <div className="no-scrollbar mb-8 flex flex-nowrap items-center gap-4 overflow-x-auto">
-        <div className="flex shrink-0 items-center rounded-lg border border-gray-800 bg-[#061639] p-1">
+      <div className="kore-toolbar no-scrollbar mb-8 flex flex-nowrap items-center gap-4 overflow-x-auto">
+        <div className="kore-filter-group flex shrink-0 items-center rounded-lg border border-gray-800 bg-[#061639] p-1">
           <Control
             as="input"
             type="date"
