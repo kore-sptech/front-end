@@ -58,8 +58,9 @@ export default function ProductCard({
 
       {type && (
         <Badge
-          tone="neutral"
-          className="absolute top-0 left-0 rounded-tl-2xl rounded-br-2xl"
+          tone="contrast"
+          size="sm"
+          className="absolute top-3 left-3 rounded-lg"
         >
           {type}
         </Badge>

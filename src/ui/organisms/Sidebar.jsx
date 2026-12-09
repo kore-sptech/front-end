@@ -14,6 +14,7 @@ import { Link, useLocation } from "react-router-dom";
 import Avatar from "../atoms/Avatar";
 import Logo from "../atoms/Logo";
 import { getSession } from "../../utils/auth";
+import { useNotifications } from "../../providers/useNotifications";
 import { useSidebar } from "../../providers/useSidebar";
 
 const NAVIGATION = [
@@ -34,6 +35,7 @@ const NAVIGATION = [
 export default function Sidebar({ onRequestLogout }) {
   const location = useLocation();
   const { collapsed, toggle } = useSidebar();
+  const { unreadCount } = useNotifications();
   const { nome } = getSession();
 
   return (
@@ -114,6 +116,7 @@ export default function Sidebar({ onRequestLogout }) {
               item={item}
               isActive={location.pathname === item.path}
               collapsed={collapsed}
+              unreadCount={item.path === "/notificacoes" ? unreadCount : 0}
             />
           ))}
         </nav>
@@ -140,13 +143,15 @@ export default function Sidebar({ onRequestLogout }) {
   );
 }
 
-function NavLinkItem({ item, isActive, collapsed }) {
+function NavLinkItem({ item, isActive, collapsed, unreadCount = 0 }) {
   const Icon = item.icon;
+  const badgeLabel = `${unreadCount} notificações não lidas`;
+  const badgeCount = unreadCount > 99 ? "99+" : unreadCount;
 
   return (
     <Link
       to={item.path}
-      title={item.label}
+      title={unreadCount ? `${item.label}: ${badgeLabel}` : item.label}
       aria-current={isActive ? "page" : undefined}
       className={`motion-nav-link flex items-center rounded-lg px-4 py-3 transition-all ${
         collapsed ? "justify-center" : "gap-3"
@@ -156,7 +161,18 @@ function NavLinkItem({ item, isActive, collapsed }) {
           : "hover:bg-white/5"
       }`}
     >
-      <Icon />
+      <span className="sidebar-nav-icon relative inline-flex shrink-0">
+        <Icon aria-hidden="true" />
+        {collapsed && unreadCount > 0 && (
+          <span
+            className="sidebar-unread-badge absolute -top-2 -right-2 z-10 inline-flex h-4 min-w-4 items-center justify-center rounded-full border border-[#050d18] bg-[#48DCFC] px-1 text-[9px] leading-none font-extrabold text-[#061639]"
+            aria-label={badgeLabel}
+            aria-live="polite"
+          >
+            {badgeCount}
+          </span>
+        )}
+      </span>
 
       <span
         className={`overflow-hidden whitespace-nowrap transition-all duration-300 ${
@@ -165,6 +181,15 @@ function NavLinkItem({ item, isActive, collapsed }) {
       >
         {item.label}
       </span>
+      {!collapsed && unreadCount > 0 && (
+        <span
+          className="sidebar-unread-badge ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#48DCFC] px-1.5 text-[10px] leading-none font-extrabold text-[#061639]"
+          aria-label={badgeLabel}
+          aria-live="polite"
+        >
+          {badgeCount}
+        </span>
+      )}
     </Link>
   );
 }

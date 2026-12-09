@@ -47,6 +47,15 @@ export default function AlertNotification({ alert, onDismiss }) {
     }
   };
 
+  const actionLabel =
+    alert.acaoTipo === "VER_AGENDAMENTO"
+      ? "Ver Agendamento"
+      : alert.acaoTipo === "VER_ITEM"
+        ? "Ver Item"
+        : alert.acaoTipo === "REGISTRAR_PRODUTO"
+          ? "Registrar Produto"
+          : "Ver Detalhes";
+
   const handleIgnore = async () => {
     try {
       await ignorarNotificacao(alert.id);
@@ -70,21 +79,9 @@ export default function AlertNotification({ alert, onDismiss }) {
       time={alert.tempo}
       actions={
         <div className="mt-3 flex gap-4 text-xs font-bold tracking-wider uppercase">
-          {alert.tipo === "CRITICO" && (
-            <Button variant="ghost" size="sm" className="px-0 text-[#22D3EE]" onClick={handleAction}>
-              Registrar Produto
-            </Button>
-          )}
-          {alert.tipo === "ATENCAO" && (
-            <Button variant="ghost" size="sm" className="px-0 text-[#22D3EE]" onClick={handleAction}>
-              Ver Item
-            </Button>
-          )}
-          {alert.tipo === "INFORMATIVO" && (
-            <Button variant="ghost" size="sm" className="px-0 text-[#22D3EE]" onClick={handleAction}>
-              Ver Detalhes
-            </Button>
-          )}
+          <Button variant="ghost" size="sm" className="px-0 text-[#22D3EE]" onClick={handleAction}>
+            {actionLabel}
+          </Button>
           <Button variant="ghost" size="sm" className="px-0 text-gray-500 hover:text-gray-300" onClick={handleIgnore}>
             Ignorar
           </Button>

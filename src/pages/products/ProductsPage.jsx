@@ -146,7 +146,7 @@ export default function ProductsPage() {
         )}
       </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 px-4 pb-6 text-xs text-gray-500 sm:px-6">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 px-4 pb-6 text-xs text-gray-500 sm:px-6">
         <p>
           {totalElements} {totalElements === 1 ? "produto" : "produtos"}
         </p>

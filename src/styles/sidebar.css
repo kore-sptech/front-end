@@ -202,3 +202,8 @@
     cursor: pointer;
   }
 }
+
+.kore-sidebar nav > a .sidebar-nav-icon,
+.kore-sidebar nav > a .sidebar-unread-badge {
+  display: inline-flex;
+}

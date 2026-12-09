@@ -1,6 +1,6 @@
 # Kore Front-end
 
-Este diretório reúne a interface web do sistema Kore, desenvolvida em React com Vite e estilização em Tailwind + DaisyUI. A aplicação consome a API do backend principal, gerencia autenticação, exibe telas operacionais e integra notificações em tempo real via SSE. A dashboard geral utiliza transações, agendamentos e produtos reais da API.
+Este diretório reúne a interface web do sistema Kore, desenvolvida em React com Vite e estilização em Tailwind + DaisyUI. A aplicação consome a API do backend principal, gerencia autenticação, exibe telas operacionais e integra notificações por SSE e pelo microsserviço autenticado. A dashboard geral utiliza transações, agendamentos e produtos reais da API.
 
 ## Visão geral
 
@@ -112,6 +112,7 @@ Na raiz do frontend, crie um arquivo `.env.local` quando necessário:
 ```bash
 VITE_API_URL=http://localhost:8080
 VITE_SSE_URL=http://localhost:8080
+VITE_NOTIFICATION_API_URL=http://localhost:8081
 ```
 
 Na raiz do frontend:
@@ -179,7 +180,7 @@ A integração é organizada em `src/services/`. A dashboard geral usa os contra
 - `GET /estoque/agendamento/{id}`: recupera os materiais da sessão, inclusive os itens que ficaram inativos ao serem vinculados ao agendamento. Os nomes são resolvidos pela listagem de produtos, pois `Item.produto` tem `JsonIgnore` no Java.
 - `/sse/stream`: recebe o formato `{ notificacao, agendamento }`. A conexão acompanha o login/logout; o agendamento é conferido na listagem autenticada antes de exibir o evento. Eventos duplicados são descartados.
 
-A versão de backend analisada não implementa o histórico HTTP `/notificacoes` nem ações de leitura/remoção dessas notificações. A dashboard mostra os eventos recebidos por SSE na sessão atual e permite limpar esse painel localmente, sem simular persistência no servidor.
+O histórico une as notificações legadas do Kore e as persistidas pelo microsserviço, autenticado pelo mesmo JWT. Os eventos do RabbitMQ são consultados em `VITE_NOTIFICATION_API_URL` e atualizados periodicamente; as ações de ignorar/leitura são persistidas no serviço de origem.
 
 As consultas são atualizadas ao abrir a dashboard, após salvar uma sessão, ao receber eventos, ao recuperar foco/conectividade, a cada minuto com a aba visível e pelo botão Atualizar. Falhas são apresentadas por seção; dados de consultas anteriores permanecem identificados quando a atualização falha. Respostas 204 geram estados vazios reais.
 
@@ -220,7 +221,7 @@ gerenciada por `src/utils/auth.js`, responsável por:
 
 ## Notificações em tempo real
 
-A aplicação se conecta ao SSE do backend via `NotificationProvider`, permitindo atualização em tempo real das notificações e ações de confirmação/cancelamento. O consumo do contexto acontece sempre pelo hook `useNotifications`.
+A aplicação recebe eventos de agendamento pelo SSE do backend e atualiza o histórico consolidado do microsserviço a cada 15 segundos. As ações de confirmação/cancelamento continuam no backend principal; ignorar notificações persiste no serviço que as originou. O consumo do contexto acontece sempre pelo hook `useNotifications`.
 
 ## Observações importantes
 

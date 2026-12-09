@@ -50,7 +50,12 @@ const centsToAmount = (text) => {
  */
 export default function SessionModal({ isOpen, session, onClose, onSaved }) {
   const form = useSessionForm({ session, isOpen, onSaved });
-  const status = useSessionStatusActions({ onChanged: onSaved });
+  const status = useSessionStatusActions({
+    onChanged: () => {
+      onSaved?.();
+      onClose();
+    },
+  });
   const [isPickerOpen, setIsPickerOpen] = useState(false);
 
   const handleSubmit = async (event) => {

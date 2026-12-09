@@ -44,6 +44,7 @@ export default function FinanceMetrics({ metrics }) {
         value={formatCurrency(metrics.saldoAtual)}
         tone="neutral"
         className="border-cyan-500/20 bg-linear-to-br from-[#061639] to-cyan-900/30 shadow-lg"
+        footer={<div aria-hidden="true" className="h-6" />}
       />
     </div>
   );

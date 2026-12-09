@@ -9,7 +9,7 @@ Este arquivo é um guia técnico para agentes de IA (OpenCode, GitHub Copilot) t
 - **Projeto**: Frontend React + Vite para gestão de estúdios/salões (autenticação, agendamentos, produtos/estoque, transações, notificações, dashboards).
 - **Stack**: React 19, Vite 8, JavaScript (sem TypeScript), Tailwind CSS 4 + DaisyUI, React Router DOM 7, Axios, Recharts, lucide-react, sonner, react-day-picker, date-fns, jwt-decode, react-imask.
 - **Ambiente**: Node.js 20+, npm. API base padrão: `http://localhost:8080`.
-- **Estado**: Migração concluída para **Atomic Design + domínio (features)**. Não há testes automatizados.
+- **Estado**: Migração concluída para **Atomic Design + domínio (features)**. Testes Node.js de domínio rodam com `node --test tests/dashboard.test.mjs`.
 
 ## 2. Arquitetura e Estrutura
 
@@ -22,7 +22,7 @@ src/
 │   ├── PrivateRoute.jsx # Guarda de rotas (JWT válido)
 │   └── router.jsx       # Tabela de rotas (createBrowserRouter)
 ├── assets/             # Imagens/recursos estáticos
-├── config/env.js       # Leitura de variáveis Vite (VITE_API_URL, VITE_SSE_URL)
+├── config/env.js       # Leitura de variáveis Vite (API principal, SSE e microsserviço de notificações)
 ├── constants/          # Constantes de domínio (produtos/agendamentos)
 ├── features/           # Regras de negócio por domínio (hooks, validação, dados)
 ├── hooks/              # Hooks genéricos reutilizáveis
@@ -92,7 +92,7 @@ Validação de token usa `jwt-decode` (verifica `exp * 1000 > Date.now()`).
 ## 4. Camada HTTP (API)
 
 `src/utils/api.js`:
-- `axios.create({ baseURL: API_URL })`
+- Clientes Axios separados para `API_URL` e `NOTIFICATION_API_URL`.
 - **Request interceptor**: anexa `Authorization: Bearer ${token}` (localStorage) se existir.
 - **Response interceptor**: em erro 401 **não é** para requisição de login (`url.includes('/auth/login')`), faz `logout()`, toast "Sua sessão expirou. Faça login novamente." e `window.location.href = '/login'`. Outros erros rejeitados (tratados via `handleApiError` nas features).
 
@@ -100,9 +100,10 @@ Validação de token usa `jwt-decode` (verifica `exp * 1000 > Date.now()`).
 ```js
 export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
 export const SSE_URL  = import.meta.env.VITE_SSE_URL  || API_URL;
+export const NOTIFICATION_API_URL = import.meta.env.VITE_NOTIFICATION_API_URL || "http://localhost:8081";
 ```
 
-Variáveis Vite necessárias (dev): `.env.local` com `VITE_API_URL` e opcional `VITE_SSE_URL`.
+Variáveis Vite necessárias (dev): `.env.local` com `VITE_API_URL`, `VITE_NOTIFICATION_API_URL` e opcional `VITE_SSE_URL`.
 
 ## 5. Serviços (contratos HTTP)
 
@@ -114,10 +115,12 @@ Variáveis Vite necessárias (dev): `.env.local` com `VITE_API_URL` e opcional `
 - **transacoes.js**: `listarTransacoes(usuarioId)`, `criarTransacao(usuarioId,dados)`, `atualizarTransacao(id,dados)`, `excluirTransacao(id)`
 - **agendamentos.js**: `listarAgendamentos(usuarioId)`, `criarAgendamento(usuarioId,dados)`, `atualizarAgendamento(id,dados)`, `cancelarAgendamento(id)`, `confirmarAgendamento(id)`, `atualizarStatusAgendamento(id,status)`
 - **categorias.js**: `listarCategorias(usuarioId)`, `criarCategoria(usuarioId,dados)`
-- **notificacoes.js**: `listarNotificacoes(usuarioId)`, `marcarLida(id)`, `marcarTodasLidas(usuarioId)`, `deletarNotificacao(id)`
+- **notificacoes.js**: combina histórico do Kore com `GET /notificacoes` do microsserviço, envia `PATCH` de leitura/ignorar à origem correta e abre o SSE do Kore com o JWT via `fetch`.
 - **uploads.js**: `enviarImagem(formData)` (campo `imagem`)
 
 **Nota estoque (soft delete)**: `excluirItemEstoque` é `DELETE /estoque/${itemId}` (sem `usuarioId`). O backend marca o item como **inativo** (altera status). O frontend **não deve exibir** itens inativos: `useStockItems` filtra `item?.ativo !== false`.
+
+**Integração estoque-financeiro**: a entrada só gera uma despesa quando `novoItem` está marcado como compra; o valor total é valor unitário × quantidade. Remoção manual ou consumo em uma sessão não altera nem estorna a despesa. Produtos com transações financeiras vinculadas não podem ser excluídos para preservar o histórico.
 
 ## 6. Features, Providers e Hooks
 
@@ -129,7 +132,7 @@ Cada provider expõe seu próprio hook para evitar violar regras de Fast Refresh
 - `SidebarProvider.jsx` + `providers/useSidebar.js` (`useSidebar()`)
 - `SchedulingModalProvider.jsx` + `providers/useSchedulingModal.js` (`useSchedulingModal()`)
 
-`NotificationProvider`: gerencia SSE/notificações; ações de confirmação/cancelamento disparam `onSessionChanged` (via `App.jsx`) que **recarrega a página**. Callbacks são atualizados com `useEffect` + ref.
+`NotificationProvider`: gerencia SSE autenticado de agendamento, atualiza o histórico consolidado a cada 15 segundos e expõe `unreadCount`; novas notificações descobertas no histórico geram um toast com ação para abrir a central. O `Sidebar` exibe essa contagem no link de notificações, inclusive recolhido. O backend emite lembretes para sessões não canceladas que começam em até 24 horas; o provider reconecta quando o stream é encerrado. Ações de confirmação/cancelamento disparam `onSessionChanged` (via `App.jsx`) que **recarrega a página**. Callbacks são atualizados com `useEffect` + ref.
 
 ### 6.2 Features (domínio)
 
@@ -202,7 +205,7 @@ npm run lint
 npm run preview
 ```
 
-**Verificação obrigatória após alterações**: rodar **`npm run lint`** e **`npm run build`**. Caso existam comandos de typecheck no futuro (não há atualmente), devem ser executados antes do build quando presentes.
+**Verificação obrigatória após alterações**: rodar **`npm run lint`**, **`npm run build`** e `node --test tests/dashboard.test.mjs`. Caso existam comandos de typecheck no futuro, devem ser executados antes do build quando presentes.
 
 **Ordem recomendada** (quando aplicável): `lint -> build`. Não há testes automatizados neste projeto.
 

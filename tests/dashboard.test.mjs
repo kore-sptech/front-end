@@ -10,7 +10,10 @@ import {
   summarizeFinances,
   summarizeSchedule,
 } from "../src/features/dashboard/dashboardData.js";
-import { normalizeNotification } from "../src/features/notifications/notifications.js";
+import {
+  filterNotifications,
+  normalizeNotification,
+} from "../src/features/notifications/notifications.js";
 import { groupStockByProduct } from "../src/features/scheduling/materials.js";
 
 const now = new Date(2026, 11, 8, 14, 10);
@@ -288,6 +291,25 @@ test("nested Java SSE metadata keeps notification id, title and message instead 
   assert.equal(result.entidadeTipo, "APPOINTMENT");
   assert.equal(result.tempo, "");
   assert.equal(normalizeNotification({ tipo: "ALERTA" }).tipo, "ATENCAO");
+});
+
+test("notification filters use the event scenario, not severity", () => {
+  const notifications = [
+    normalizeNotification({
+      severidade: "CRITICO",
+      entidadeTipo: "STOCK",
+      eventType: "ITEM_EXPIRED_ACTIVE",
+    }),
+    normalizeNotification({
+      severidade: "CRITICO",
+      entidadeTipo: "STOCK",
+      eventType: "STOCK_BELOW_THRESHOLD",
+    }),
+  ];
+
+  assert.equal(filterNotifications(notifications, "VALIDADE").length, 1);
+  assert.equal(filterNotifications(notifications, "ESTOQUE").length, 1);
+  assert.equal(filterNotifications(notifications, "VALIDADE")[0].eventType, "ITEM_EXPIRED_ACTIVE");
 });
 
 test("session form resolves actual product ids for Java items with JsonIgnore and rejects unidentified associations", () => {

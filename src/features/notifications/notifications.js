@@ -10,12 +10,6 @@ export const NOTIFICATION_FILTERS = [
   { value: "VALIDADE", label: "VALIDADE" },
 ];
 
-const SEVERITY_BY_FILTER = {
-  ESTOQUE: "CRITICO",
-  SESSÕES: "INFORMATIVO",
-  VALIDADE: "ATENCAO",
-};
-
 /**
  * Normaliza o payload recebido do SSE ou da API em um alerta exibível.
  *
@@ -49,6 +43,7 @@ export function normalizeNotification(notification, index = 0) {
     acaoTipo: data.acaoTipo ?? (session ? "VER_AGENDAMENTO" : null),
     entidadeTipo: data.entidadeTipo ?? (session ? "APPOINTMENT" : null),
     entidadeId: data.entidadeId ?? session?.id ?? null,
+    eventType: data.eventType ?? null,
   };
 }
 
@@ -60,11 +55,22 @@ export function normalizeNotification(notification, index = 0) {
  * @returns {object[]}
  */
 export function filterNotifications(notifications, filter) {
-  const severity = SEVERITY_BY_FILTER[filter];
-
-  if (!severity) return notifications;
-
-  return notifications.filter((item) => item.tipo === severity);
+  if (filter === "ESTOQUE") {
+    return notifications.filter(
+      (item) =>
+        item.entidadeTipo === "STOCK" &&
+        !["ITEM_EXPIRING_SOON", "ITEM_EXPIRED_ACTIVE"].includes(item.eventType),
+    );
+  }
+  if (filter === "SESSÕES") {
+    return notifications.filter((item) => item.entidadeTipo === "APPOINTMENT");
+  }
+  if (filter === "VALIDADE") {
+    return notifications.filter((item) =>
+      ["ITEM_EXPIRING_SOON", "ITEM_EXPIRED_ACTIVE"].includes(item.eventType),
+    );
+  }
+  return notifications;
 }
 
 /**

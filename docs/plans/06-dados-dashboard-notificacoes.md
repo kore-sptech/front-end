@@ -1,5 +1,9 @@
 # Etapa 5 — Dashboards simulados e notificações
 
+## Atualização — integração de notificações implementada
+
+Os dashboards continuam intencionalmente simulados. A central de notificações foi integrada ao histórico do Kore e ao microsserviço autenticado por JWT; os eventos de agendamento, estoque baixo e validade são consolidados por usuário, atualizados periodicamente e podem ser ignorados com persistência na origem. Os testes de filtro e os fluxos direcionados de backend cobrem os cenários implementados.
+
 ## Diagnóstico Atual
 
 `src/pages/DashboardPage.jsx:17-102`, `src/pages/DashboardFinanceiraPage.jsx` e `src/components/GraficoBarra.jsx:13-19` usam dados simulados de propósito porque ainda não estão integrados à API. Eles são protótipos de apresentação e não representam uma falha de integração.
