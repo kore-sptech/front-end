@@ -115,6 +115,8 @@ VITE_SSE_URL=http://localhost:8080
 VITE_NOTIFICATION_API_URL=http://localhost:8081
 ```
 
+Esses endereços são para desenvolvimento local. A imagem Docker de produção usa `/api` e `/notification` como caminhos relativos, encaminhados pelo Nginx público para os serviços privados.
+
 Na raiz do frontend:
 
 ```bash

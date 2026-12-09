@@ -31,7 +31,7 @@ jobs:
         run: npm ci
 
       - name: Testar build do projeto
-        run: npm run build
+        run: VITE_API_URL=/api VITE_SSE_URL=/api VITE_NOTIFICATION_API_URL=/notification npm run build
 
       - name: Configurar Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -51,6 +51,7 @@ jobs:
           push: ${{ github.event_name != 'pull_request' }}
           tags: |
             ${{ env.IMAGE_NAME }}:latest
+            ${{ env.IMAGE_NAME }}:1
             ${{ env.IMAGE_NAME }}:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
