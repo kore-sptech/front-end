@@ -1,5 +1,6 @@
 import { DayPicker } from "react-day-picker";
 import { ptBR } from "react-day-picker/locale";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 
 const STYLE_ID = "kore-calendar-styles";
 
@@ -106,12 +107,13 @@ const injectStyles = () => {
  * @param {(date: Date) => void} props.onSelect
  */
 export default function MiniCalendar({ selected, onSelect }) {
+  const reducedMotion = useReducedMotion();
   injectStyles();
 
   return (
     <DayPicker
-      className="kore-calendar mb-6"
-      animate
+      className="motion-calendar kore-calendar mb-6"
+      animate={!reducedMotion}
       mode="single"
       selected={selected}
       onSelect={(date) => date && onSelect?.(date)}

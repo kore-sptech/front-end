@@ -53,8 +53,10 @@ export default function Button({
       type={buttonType}
       disabled={disabled || loading}
       data-loading={loading || undefined}
+      data-variant={variant}
+      data-size={size}
       className={[
-        "inline-flex cursor-pointer items-center justify-center font-bold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none",
+        "kore-button motion-button inline-flex cursor-pointer items-center justify-center font-bold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none",
         VARIANTS[variant] ?? VARIANTS.primary,
         SIZES[size] ?? SIZES.md,
         fullWidth ? "w-full" : "",

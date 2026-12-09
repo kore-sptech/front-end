@@ -1,7 +1,8 @@
 import { api } from "../utils/api";
 
-export function listarAgendamentos(inicio, fim) {
+export function listarAgendamentos(inicio, fim, config = {}) {
   return api.get("/agendamentos", {
+    ...config,
     params: { inicio, fim },
   });
 }

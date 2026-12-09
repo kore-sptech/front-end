@@ -15,13 +15,8 @@ import { useEffect } from "react";
  * @returns {React.ReactElement}
  */
 export default function SchedulePage() {
-  const {
-    sessions,
-    weekDays,
-    selectedDate,
-    setSelectedDate,
-    refresh,
-  } = useWeekSchedule();
+  const { sessions, weekDays, selectedDate, setSelectedDate, refresh } =
+    useWeekSchedule();
 
   const { openNew, openExisting, savedCount } = useSchedulingModal();
 
@@ -30,7 +25,7 @@ export default function SchedulePage() {
   }, [refresh, savedCount]);
 
   return (
-    <main className="flex h-full w-full flex-col bg-[#000C24] p-4 sm:p-6 text-[#DAE2FF]">
+    <main className="kore-page kore-schedule flex h-full w-full flex-col bg-[#000C24] p-4 text-[#DAE2FF] sm:p-6">
       <PageHeader
         title="AGENDAMENTO"
         actions={
@@ -41,7 +36,7 @@ export default function SchedulePage() {
         }
       />
 
-      <div className="flex min-h-0 grow gap-6">
+      <div className="kore-schedule-body flex min-h-0 grow gap-6">
         <AgendaSidebar
           sessions={sessions}
           selectedDate={selectedDate}

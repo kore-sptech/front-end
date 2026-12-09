@@ -40,10 +40,10 @@ export default function Card({
           : undefined
       }
       className={[
-        "relative rounded-2xl",
+        "kore-card motion-surface motion-card relative rounded-2xl",
         VARIANTS[variant] ?? VARIANTS.solid,
         interactive
-          ? "cursor-pointer transition-all hover:shadow-cyan-300"
+          ? "motion-card-interactive cursor-pointer transition-all hover:shadow-cyan-300"
           : "",
         className,
       ]

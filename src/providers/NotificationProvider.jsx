@@ -2,63 +2,62 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { NotificationsContext } from "./notificationsContext";
+import { useAuthToken } from "../features/auth/useAuthToken";
+import { normalizeNotification } from "../features/notifications/notifications";
 import { buildSessionToastPayload } from "../features/notifications/sessionToast";
 import {
   cancelarAgendamento,
   confirmarAgendamento,
+  listarAgendamentos,
 } from "../services/agendamentos";
-import {
-  abrirStreamDeNotificacoes,
-  listarNotificacoes,
-} from "../services/notificacoes";
+import { abrirStreamDeNotificacoes } from "../services/notificacoes";
 import SessionToast from "../ui/organisms/SessionToast";
+import { isTokenValido } from "../utils/auth";
 import { handleApiError } from "../utils/errorHandler";
 
-const RECONNECT_DELAY_MS = 5000;
+const EMPTY = [];
 
-/**
- * Organismo de estado: histórico via API + stream SSE de notificações + toasts de sessão.
- *
- * @param {object} props
- * @param {React.ReactNode} props.children
- * @param {() => void} [props.onSessionChanged] Chamado quando um agendamento
- *   é confirmado/cancelado pelo toast, para recarregar as telas abertas.
- */
 export function NotificationProvider({ children, onSessionChanged }) {
-  const [notifications, setNotifications] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const retryTimeout = useRef(null);
-  const eventSourceRef = useRef(null);
+  const storedToken = useAuthToken();
+  const token = isTokenValido(storedToken) ? storedToken : null;
+  const [feed, setFeed] = useState({ token: null, items: EMPTY });
+  const [stream, setStream] = useState({ token: null, status: "disconnected" });
   const reloadRef = useRef(onSessionChanged);
+  const notifications = feed.token === token ? feed.items : EMPTY;
+  const connectionStatus = !token
+    ? "disconnected"
+    : stream.token === token
+      ? stream.status
+      : "connecting";
 
   useEffect(() => {
     reloadRef.current = onSessionChanged;
   }, [onSessionChanged]);
 
-  // Carregar histórico inicial do backend protegido por JWT
-  useEffect(() => {
-    listarNotificacoes()
-      .then((data) => {
-        if (Array.isArray(data)) {
-          setNotifications(data);
-        }
-      })
-      .catch((err) => {
-        console.error("Erro ao carregar histórico de notificações:", err);
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
-  }, []);
-
+  const setNotifications = useCallback(
+    (value) => {
+      setFeed((previous) => ({
+        token,
+        items:
+          typeof value === "function"
+            ? value(previous.token === token ? previous.items : EMPTY)
+            : value,
+      }));
+    },
+    [token],
+  );
   const dismissToast = useCallback((id) => toast.dismiss(id), []);
   const dismissAll = useCallback(() => toast.dismiss(), []);
-
-  const dismissNotification = useCallback((id) => {
-    setNotifications((prev) =>
-      prev.filter((n) => (n.id || n.agendamento?.id) !== id),
-    );
-  }, []);
+  const dismissNotification = useCallback(
+    (id) => {
+      setNotifications((previous) =>
+        previous.filter(
+          (item, index) => normalizeNotification(item, index).id !== id,
+        ),
+      );
+    },
+    [setNotifications],
+  );
 
   const runSessionAction = useCallback(
     ({ successMessage, errorMessage, action }) =>
@@ -73,8 +72,6 @@ export function NotificationProvider({ children, onSessionChanged }) {
 
   const showSessionToast = useCallback(
     (session, notification = {}) => {
-      const id = crypto.randomUUID();
-
       toast.custom(
         (toastId) => (
           <SessionToast
@@ -97,13 +94,11 @@ export function NotificationProvider({ children, onSessionChanged }) {
           />
         ),
         {
-          id,
+          id: crypto.randomUUID(),
           duration: Infinity,
           position: "bottom-right",
           unstyled: true,
-          classNames: {
-            toast: "!bg-transparent !border-0 !shadow-none !p-0",
-          },
+          classNames: { toast: "!bg-transparent !border-0 !shadow-none !p-0" },
         },
       );
     },
@@ -111,51 +106,65 @@ export function NotificationProvider({ children, onSessionChanged }) {
   );
 
   useEffect(() => {
-    let ativo = true;
-
+    if (!token) return undefined;
+    let active = true;
+    let eventSource;
+    let retry;
+    const seen = new Set();
     function connect() {
-      if (!ativo) return;
-
-      const eventSource = abrirStreamDeNotificacoes();
-      eventSourceRef.current = eventSource;
-
-      eventSource.onmessage = (event) => {
-        if (event.data === "heartbeat") return;
-
-        let parsed;
+      if (!active) return;
+      eventSource = abrirStreamDeNotificacoes();
+      eventSource.onopen = () => {
+        if (active) setStream({ token, status: "connected" });
+      };
+      eventSource.onmessage = async (event) => {
+        if (!active || event.data === "heartbeat") return;
         try {
-          parsed = JSON.parse(event.data);
+          const parsed = JSON.parse(event.data);
+          const session = parsed?.agendamento;
+          if (!session?.id || !session.inicio || !session.fim) return;
+          const id = String(normalizeNotification(parsed).id);
+          if (seen.has(id)) return;
+          const { data } = await listarAgendamentos(
+            session.inicio,
+            session.fim,
+          );
+          if (
+            !active ||
+            !Array.isArray(data) ||
+            !data.some((item) => String(item.id) === String(session.id)) ||
+            seen.has(id)
+          )
+            return;
+          seen.add(id);
+          setNotifications((previous) => [parsed, ...previous].slice(0, 100));
+          showSessionToast(session, parsed.notificacao ?? parsed);
         } catch {
           return;
         }
-
-        setNotifications((prev) => [parsed, ...prev]);
-
-        const { agendamento } = parsed;
-
-        if (agendamento?.id) showSessionToast(agendamento, parsed);
       };
-
       eventSource.onerror = () => {
         eventSource.close();
-        retryTimeout.current = setTimeout(connect, RECONNECT_DELAY_MS);
+        if (!active) return;
+        setStream({ token, status: "reconnecting" });
+        retry = window.setTimeout(connect, 5000);
       };
     }
-
     connect();
-
     return () => {
-      ativo = false;
-      eventSourceRef.current?.close();
-      clearTimeout(retryTimeout.current);
+      active = false;
+      eventSource?.close();
+      window.clearTimeout(retry);
+      toast.dismiss();
     };
-  }, [showSessionToast]);
+  }, [token, setNotifications, showSessionToast]);
 
   const value = useMemo(
     () => ({
       notifications,
       setNotifications,
-      isLoading,
+      isLoading: false,
+      connectionStatus,
       dismissNotification,
       showSessionToast,
       dismissToast,
@@ -163,14 +172,14 @@ export function NotificationProvider({ children, onSessionChanged }) {
     }),
     [
       notifications,
-      isLoading,
+      setNotifications,
+      connectionStatus,
       dismissNotification,
       showSessionToast,
       dismissToast,
       dismissAll,
     ],
   );
-
   return (
     <NotificationsContext.Provider value={value}>
       {children}

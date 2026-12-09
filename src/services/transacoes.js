@@ -4,8 +4,8 @@ export function listarMetricas() {
   return api.get("/transacoes/metricas");
 }
 
-export function listarTransacoes(parametros = {}) {
-  return api.get("/transacoes", { params: parametros });
+export function listarTransacoes(parametros = {}, config = {}) {
+  return api.get("/transacoes", { ...config, params: parametros });
 }
 
 export function criarTransacao(dados) {

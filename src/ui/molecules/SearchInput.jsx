@@ -18,7 +18,7 @@ export default function SearchInput({
 }) {
   return (
     <label
-      className={`input w-full rounded-2xl border-0 bg-[#0A1A3D] shadow-none hover:duration-150 ${className}`}
+      className={`kore-search motion-search input w-full rounded-2xl border-0 bg-[#0A1A3D] shadow-none hover:duration-150 ${className}`}
     >
       <Search size={18} className="opacity-50" aria-hidden="true" />
       <input

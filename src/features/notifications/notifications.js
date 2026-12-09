@@ -1,3 +1,6 @@
+import { formatDistanceToNow } from "date-fns";
+import { ptBR } from "date-fns/locale";
+
 export const NOTIFICATION_SEVERITIES = ["CRITICO", "ATENCAO", "INFORMATIVO"];
 
 export const NOTIFICATION_FILTERS = [
@@ -9,7 +12,7 @@ export const NOTIFICATION_FILTERS = [
 
 const SEVERITY_BY_FILTER = {
   ESTOQUE: "CRITICO",
-  "SESSÕES": "INFORMATIVO",
+  SESSÕES: "INFORMATIVO",
   VALIDADE: "ATENCAO",
 };
 
@@ -21,19 +24,31 @@ const SEVERITY_BY_FILTER = {
  * @returns {{id: string|number, tipo: string, titulo: string, descricao: string, tempo: string, acaoTipo: string, entidadeTipo: string, entidadeId: number}}
  */
 export function normalizeNotification(notification, index = 0) {
-  const data = notification.agendamento || notification;
-  const rawSev = data.severidade || data.tipo || notification.severidade || notification.tipo || "INFORMATIVO";
-  const severidade = NOTIFICATION_SEVERITIES.includes(rawSev) ? rawSev : "INFORMATIVO";
+  const data = notification.notificacao ?? notification;
+  const session = notification.agendamento;
+  const rawSev = data.severidade ?? data.tipo ?? "INFORMATIVO";
+  const mapped = { NORMAL: "INFORMATIVO", ALERTA: "ATENCAO" }[rawSev] ?? rawSev;
+  const severidade = NOTIFICATION_SEVERITIES.includes(mapped)
+    ? mapped
+    : "INFORMATIVO";
+  const date = data.criadaEm ? new Date(data.criadaEm) : null;
 
   return {
-    id: data.id || notification.id || `evento-${index}`,
+    id: data.id ?? session?.id ?? `evento-${index}`,
     tipo: severidade,
-    titulo: data.titulo || notification.titulo || (data.cliente ? `Próxima Sessão: ${data.cliente}` : "Nova notificação"),
-    descricao: data.mensagem || data.descricao || "Você recebeu uma nova notificação.",
-    tempo: data.criadaEm ? new Date(data.criadaEm).toLocaleTimeString("pt-BR", { hour: '2-digit', minute: '2-digit' }) : "Há 5 min",
-    acaoTipo: data.acaoTipo || notification.acaoTipo || null,
-    entidadeTipo: data.entidadeTipo || notification.entidadeTipo || null,
-    entidadeId: data.entidadeId || notification.entidadeId || null,
+    titulo:
+      data.titulo ||
+      (session?.cliente
+        ? `Próxima Sessão: ${session.cliente}`
+        : "Nova notificação"),
+    descricao: data.mensagem || data.descricao || "",
+    tempo:
+      date && Number.isFinite(date.getTime())
+        ? formatDistanceToNow(date, { addSuffix: true, locale: ptBR })
+        : "",
+    acaoTipo: data.acaoTipo ?? (session ? "VER_AGENDAMENTO" : null),
+    entidadeTipo: data.entidadeTipo ?? (session ? "APPOINTMENT" : null),
+    entidadeId: data.entidadeId ?? session?.id ?? null,
   };
 }
 
@@ -60,7 +75,10 @@ export function filterNotifications(notifications, filter) {
  */
 export function summarizeNotifications(notifications) {
   return notifications.reduce(
-    (summary, item) => ({ ...summary, [item.tipo]: (summary[item.tipo] || 0) + 1 }),
+    (summary, item) => ({
+      ...summary,
+      [item.tipo]: (summary[item.tipo] || 0) + 1,
+    }),
     { CRITICO: 0, ATENCAO: 0, INFORMATIVO: 0 },
   );
 }

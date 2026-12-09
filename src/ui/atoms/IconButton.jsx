@@ -37,8 +37,9 @@ export default function IconButton({
       type="button"
       title={title}
       aria-label={title}
+      data-variant={variant}
       className={[
-        "flex cursor-pointer items-center justify-center rounded-lg transition-all",
+        "kore-icon-button motion-icon-button flex cursor-pointer items-center justify-center rounded-lg transition-all",
         SIZES[size] ?? SIZES.sm,
         VARIANTS[variant] ?? VARIANTS.transparent,
         label ? "text-[10px]" : "",

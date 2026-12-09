@@ -1,3 +1,4 @@
+import Form from "../molecules/Form";
 import Button from "../atoms/Button";
 import CategorySelector from "./CategorySelector";
 import ConfirmDialog from "../molecules/ConfirmDialog";
@@ -51,9 +52,9 @@ export default function ProductForm({
   };
 
   return (
-    <form
+    <Form
       onSubmit={submit}
-      className="flex flex-nowrap items-start justify-center gap-5"
+      className="kore-product-form flex flex-nowrap items-start justify-center gap-5"
     >
       <Panel
         className="max-w-3xl grow text-[#BBC9CD]"
@@ -121,23 +122,14 @@ export default function ProductForm({
           </Field>
         </div>
 
-        <div className="mt-4 flex flex-col gap-5">
-          <span className="text-xs font-bold tracking-widest text-[#BBC9CD] uppercase">
-            Categoria
-          </span>
-
+        <Field className="mt-4" label="Categoria" error={form.errors.categoryId}>
           <CategorySelector
             value={form.values.categoryId}
             onChange={(categoryId) => form.change("categoryId", categoryId)}
             usuarioId={usuarioId}
           />
 
-          {form.errors.categoryId && (
-            <p role="alert" className="text-[11px] text-red-400">
-              {form.errors.categoryId}
-            </p>
-          )}
-        </div>
+        </Field>
       </Panel>
 
       <Panel className="w-72 grow" bodyClassName="flex flex-col gap-4">
@@ -204,6 +196,6 @@ export default function ProductForm({
           onConfirm={confirmDelete}
         />
       )}
-    </form>
+    </Form>
   );
 }

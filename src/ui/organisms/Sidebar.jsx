@@ -40,12 +40,13 @@ export default function Sidebar({ onRequestLogout }) {
     <>
       <div
         aria-hidden="true"
-        className={`shrink-0 transition-all duration-300 ${collapsed ? "w-20" : "w-64"}`}
+        className={`kore-sidebar-space motion-sidebar-space shrink-0 transition-all duration-300 ${collapsed ? "is-collapsed w-20" : "w-64"}`}
       />
 
       <aside
-        className={`fixed top-0 flex h-screen flex-col border-r border-gray-800 bg-[#061639] px-3 py-10 text-white transition-all duration-300 ${
-          collapsed ? "w-20" : "w-64"
+        data-collapsed={collapsed}
+        className={`kore-sidebar motion-sidebar fixed top-0 flex h-screen flex-col border-r border-gray-800 bg-[#061639] px-3 py-10 text-white transition-all duration-300 ${
+          collapsed ? "is-collapsed w-20" : "w-64"
         }`}
       >
         <button
@@ -54,11 +55,15 @@ export default function Sidebar({ onRequestLogout }) {
           aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
           className="absolute top-4 right-4 cursor-pointer rounded-lg p-2 transition-all hover:bg-white/10"
         >
-          {collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+          {collapsed ? (
+            <PanelLeftOpen size={20} />
+          ) : (
+            <PanelLeftClose size={20} />
+          )}
         </button>
 
         <div
-          className={`mb-10 flex justify-center transition-all ${
+          className={`sidebar-brand mb-10 flex justify-center transition-all ${
             collapsed ? "h-0 overflow-hidden opacity-0" : ""
           }`}
         >
@@ -80,7 +85,7 @@ export default function Sidebar({ onRequestLogout }) {
             <LogOut className="h-5 w-5" />
           </button>
         ) : (
-          <div className="mt-5 mb-10 flex w-full items-center gap-5">
+          <div className="sidebar-profile mt-5 mb-10 flex w-full items-center gap-5">
             <div className="flex-1" />
 
             <div className="flex flex-col items-center">
@@ -113,6 +118,18 @@ export default function Sidebar({ onRequestLogout }) {
           ))}
         </nav>
 
+        {!collapsed && (
+          <button
+            type="button"
+            onClick={onRequestLogout}
+            aria-label="Sair"
+            title="Sair"
+            className="kore-mobile-logout"
+          >
+            <LogOut size={18} />
+          </button>
+        )}
+
         <footer className="mt-auto text-center text-xs">
           {!collapsed && (
             <p className="opacity-30">DESENVOLVIDO POR: KORE © 2026</p>
@@ -131,11 +148,11 @@ function NavLinkItem({ item, isActive, collapsed }) {
       to={item.path}
       title={item.label}
       aria-current={isActive ? "page" : undefined}
-      className={`flex items-center rounded-lg px-4 py-3 transition-all ${
+      className={`motion-nav-link flex items-center rounded-lg px-4 py-3 transition-all ${
         collapsed ? "justify-center" : "gap-3"
       } ${
         isActive
-          ? "border-l-4 border-cyan-400 bg-cyan-500/20 text-cyan-400"
+          ? "sidebar-link-active border-l-4 border-cyan-400 bg-cyan-500/20 text-cyan-400"
           : "hover:bg-white/5"
       }`}
     >

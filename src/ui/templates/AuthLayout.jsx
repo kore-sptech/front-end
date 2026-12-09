@@ -12,15 +12,10 @@ import Logo from "../atoms/Logo";
  * @param {string} [props.title] Título da coluna esquerda.
  * @param {string} [props.subtitle] Texto de apoio do título.
  */
-export default function AuthLayout({
-  children,
-  title,
-  highlight,
-  subtitle,
-}) {
+export default function AuthLayout({ children, title, highlight, subtitle }) {
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#021134] text-white">
-      <div className="absolute inset-0">
+    <div className="kore-auth motion-auth-layout relative min-h-screen overflow-hidden bg-[#021134] text-white">
+      <div className="motion-auth-background absolute inset-0">
         <img
           className="h-full w-full object-cover opacity-60"
           src="/back-ground-login.png"
@@ -35,9 +30,10 @@ export default function AuthLayout({
 
       <main className="relative z-10 grid min-h-screen grid-cols-12">
         <div className="col-span-7 hidden flex-col justify-end p-12 lg:flex">
-          <div>
+          <div className="motion-auth-copy">
             <h1 className="mb-4 text-6xl font-bold">
-              {title} {highlight && <span className="text-cyan-400">{highlight}</span>}
+              {title}{" "}
+              {highlight && <span className="text-cyan-400">{highlight}</span>}
             </h1>
             <p className="text-gray-300">{subtitle}</p>
           </div>

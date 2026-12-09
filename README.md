@@ -1,6 +1,6 @@
 # Kore Front-end
 
-Este diretório reúne a interface web do sistema Kore, desenvolvida em React com Vite e estilização em Tailwind + DaisyUI. A aplicação consome a API do backend principal, gerencia autenticação, exibe telas operacionais e integra notificações em tempo real via SSE. Os dashboards são protótipos com dados simulados de propósito.
+Este diretório reúne a interface web do sistema Kore, desenvolvida em React com Vite e estilização em Tailwind + DaisyUI. A aplicação consome a API do backend principal, gerencia autenticação, exibe telas operacionais e integra notificações em tempo real via SSE. A dashboard geral utiliza transações, agendamentos e produtos reais da API.
 
 ## Visão geral
 
@@ -94,7 +94,7 @@ pages -> ui (templates/organisms/molecules/atoms)
 - controle de estoque
 - agendamentos com confirmação e pagamento
 - visualização de notificações em tempo real
-- dados simulados identificados no módulo `src/features/dashboard/dashboardData.js` para os dashboards
+- cálculos da dashboard geral em `src/features/dashboard/dashboardData.js`, sem valores de demonstração
 - integração com backend por `VITE_API_URL`
 
 ## Requisitos
@@ -157,7 +157,11 @@ npm run lint
 
 ## Validação manual
 
-A validação é feita com lint, build e pelo roteiro manual dos fluxos de autenticação, produtos, estoque, transações, agendamentos, imagens e notificações. O projeto não utiliza testes automatizados.
+A validação é feita com lint, build e pelo roteiro manual dos fluxos de autenticação, produtos, estoque, transações, agendamentos, imagens e notificações. Os cálculos e a paginação da dashboard também possuem testes sem dependências adicionais:
+
+```bash
+node --test tests/dashboard.test.mjs
+```
 
 ## Integração com backend
 
@@ -167,7 +171,17 @@ A aplicação se conecta ao backend principal em:
 http://localhost:8080
 ```
 
-A integração existente é organizada em `src/services/`, sem alterar rotas, métodos, parâmetros, cabeçalhos, corpos de requisição, respostas ou ordem das operações. Os dashboards usam dados simulados de propósito e não representam uma integração com a API.
+A integração é organizada em `src/services/`. A dashboard geral usa os contratos existentes no backend Java em `../backend/kore`:
+
+- `GET /transacoes`: carrega as páginas do histórico, ordenadas por `dataCriacao`, para calcular entradas mensais e lucro líquido (entradas menos saídas). A consulta é interrompida ao alcançar o início dos últimos 12 meses; a comparação do lucro usa o resultado do mês anterior.
+- `GET /agendamentos?inicio=...&fim=...`: utiliza datas locais compatíveis com `LocalDateTime`, contabiliza os agendamentos do mês e identifica a próxima sessão de hoje. Cancelamentos são excluídos. A ocupação corresponde ao tempo reservado na agenda semanal de 24 horas (normalmente 168 horas), sem contar sobreposições duas vezes; o backend não define expediente.
+- `GET /produtos/{usuarioId}`: calcula a reserva disponível pelos itens com `seAtivo: true`, sem saída e dentro da validade. Os alertas respeitam `qtdMinAlerta` e o botão Repor abre a entrada de estoque do produto correspondente.
+- `GET /estoque/agendamento/{id}`: recupera os materiais da sessão, inclusive os itens que ficaram inativos ao serem vinculados ao agendamento. Os nomes são resolvidos pela listagem de produtos, pois `Item.produto` tem `JsonIgnore` no Java.
+- `/sse/stream`: recebe o formato `{ notificacao, agendamento }`. A conexão acompanha o login/logout; o agendamento é conferido na listagem autenticada antes de exibir o evento. Eventos duplicados são descartados.
+
+A versão de backend analisada não implementa o histórico HTTP `/notificacoes` nem ações de leitura/remoção dessas notificações. A dashboard mostra os eventos recebidos por SSE na sessão atual e permite limpar esse painel localmente, sem simular persistência no servidor.
+
+As consultas são atualizadas ao abrir a dashboard, após salvar uma sessão, ao receber eventos, ao recuperar foco/conectividade, a cada minuto com a aba visível e pelo botão Atualizar. Falhas são apresentadas por seção; dados de consultas anteriores permanecem identificados quando a atualização falha. Respostas 204 geram estados vazios reais.
 
 O arquivo de cliente HTTP fica em `src/utils/api.js` e já realiza:
 

@@ -1,4 +1,5 @@
 import { Plus, X } from "lucide-react";
+import { useId } from "react";
 
 import IconButton from "../atoms/IconButton";
 
@@ -34,11 +35,21 @@ export default function ImageUploader({
   addSize = "sm",
   className = "",
 }) {
+  const errorId = useId();
+
   return (
-    <div className={className}>
+    <div
+      className={className}
+      data-validation-field=""
+      data-validation-invalid={invalid}
+      role="group"
+      aria-label="Referência visual"
+      aria-describedby={emptyError ? errorId : undefined}
+    >
       <div
         onAnimationEnd={onAnimationEnd}
-        className={`rounded-2xl border p-4 transition-all duration-200 ${shaking ? "shake" : ""} ${
+        data-invalid={invalid}
+        className={`kore-upload rounded-2xl border p-4 transition-all duration-200 ${shaking ? "shake" : ""} ${
           invalid
             ? "border-red-500/50 bg-red-500/5"
             : "border-[#3C494D]/10 bg-[#263457]/20"
@@ -67,6 +78,8 @@ export default function ImageUploader({
             variant="solid"
             size={addSize}
             title="Adicionar imagem"
+            aria-invalid={invalid || undefined}
+            aria-describedby={emptyError ? errorId : undefined}
             onClick={onAdd}
             className={`h-24 w-24 flex-col gap-1 ${invalid ? "border-red-500/30 bg-red-500/10" : ""}`}
           >
@@ -88,7 +101,7 @@ export default function ImageUploader({
       </div>
 
       {emptyError && (
-        <p role="alert" className="mt-1.5 text-[11px] text-red-400">
+        <p id={errorId} role="alert" className="mt-1.5 text-[11px] text-red-400">
           {emptyError}
         </p>
       )}

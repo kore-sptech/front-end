@@ -33,14 +33,17 @@ export default function FilterChips({
   className = "",
 }) {
   return (
-    <div className={`${CONTAINER[variant] ?? CONTAINER.tabs} ${className}`}>
+    <div
+      data-variant={variant}
+      className={`kore-filters ${CONTAINER[variant] ?? CONTAINER.tabs} ${className}`}
+    >
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
           aria-pressed={option.value === value}
           onClick={() => onChange?.(option.value)}
-          className={(ITEM[variant] ?? ITEM.tabs)(option.value === value)}
+          className={`motion-chip ${(ITEM[variant] ?? ITEM.tabs)(option.value === value)}`}
         >
           {option.label}
         </button>

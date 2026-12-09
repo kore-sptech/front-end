@@ -18,7 +18,7 @@ export default function EmptyState({
 }) {
   return (
     <div
-      className={`col-span-full flex flex-col items-center justify-center gap-3 py-16 text-center ${className}`}
+      className={`kore-empty col-span-full flex flex-col items-center justify-center gap-3 py-16 text-center ${className}`}
     >
       {icon}
 

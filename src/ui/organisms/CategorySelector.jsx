@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import Button from "../atoms/Button";
 import Control from "../atoms/Control";
 import Field from "../atoms/Field";
+import Form from "../molecules/Form";
 import IconButton from "../atoms/IconButton";
 import Modal from "../molecules/Modal";
 import { useCategories } from "../../features/products/useCategories";
@@ -32,7 +33,8 @@ export default function CategorySelector({ value, onChange, usuarioId }) {
     setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
-  const submit = async () => {
+  const submit = async (event) => {
+    event.preventDefault();
     const nextErrors = {};
 
     if (form.nome.trim().length < MIN_NAME) {
@@ -112,13 +114,13 @@ export default function CategorySelector({ value, onChange, usuarioId }) {
             <Button variant="neutral" onClick={() => setIsModalOpen(false)}>
               Cancelar
             </Button>
-            <Button loading={isSaving} onClick={submit}>
+            <Button type="submit" form="category-form" loading={isSaving}>
               Criar
             </Button>
           </>
         }
       >
-        <div className="flex flex-col gap-4">
+        <Form id="category-form" onSubmit={submit} className="flex flex-col gap-4">
           <Field
             label="Nome"
             hint={`${form.nome.length}/${MAX_NAME}`}
@@ -146,7 +148,7 @@ export default function CategorySelector({ value, onChange, usuarioId }) {
               onChange={(event) => change("descricao", event.target.value)}
             />
           </Field>
-        </div>
+        </Form>
       </Modal>
     </div>
   );

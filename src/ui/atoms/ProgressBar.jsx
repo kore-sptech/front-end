@@ -23,7 +23,7 @@ export default function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={safeMax}
       aria-valuenow={safeValue}
-      className={`h-1 w-full rounded-full bg-gray-700 ${className}`}
+      className={`motion-progress h-1 w-full rounded-full bg-gray-700 ${className}`}
     >
       <div
         className={`h-1 rounded-full transition-all duration-500 ${indicatorClassName}`}

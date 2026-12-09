@@ -15,7 +15,10 @@ export default function TestValidationPage() {
   const [logs, setLogs] = useState([]);
 
   const addLog = (message) => {
-    setLogs((prev) => [...prev, `[${new Date().toLocaleTimeString()}] ${message}`]);
+    setLogs((prev) => [
+      ...prev,
+      `[${new Date().toLocaleTimeString()}] ${message}`,
+    ]);
   };
 
   const testValidationError = async () => {
@@ -37,7 +40,9 @@ export default function TestValidationPage() {
       addLog(
         `error.response?.data: ${JSON.stringify(error.response?.data, null, 2)}`,
       );
-      addLog(`error.response?.data?.message: "${error.response?.data?.message}"`);
+      addLog(
+        `error.response?.data?.message: "${error.response?.data?.message}"`,
+      );
       addLog("Chamando handleApiError...");
       addLog("Abra o console do navegador (F12) para ver os logs.");
 
@@ -55,7 +60,7 @@ export default function TestValidationPage() {
   };
 
   return (
-    <main className="h-full w-full overflow-auto bg-[#000C24] p-6 text-[#DAE2FF]">
+    <main className="kore-page h-full w-full overflow-auto bg-[#000C24] p-6 text-[#DAE2FF]">
       <PageHeader
         title="Test Validation Error"
         actions={

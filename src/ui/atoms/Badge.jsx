@@ -27,7 +27,7 @@ export default function Badge({
   return (
     <span
       className={[
-        "inline-flex items-center rounded-full font-semibold",
+        "kore-badge inline-flex items-center rounded-full font-semibold",
         TONES[tone] ?? TONES.cyan,
         SIZES[size] ?? SIZES.md,
         className,

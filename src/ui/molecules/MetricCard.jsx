@@ -43,7 +43,7 @@ export default function MetricCard({
 
   return (
     <div
-      className={`relative flex h-35 flex-col justify-around rounded-2xl border border-white/10 bg-[#061639] p-4.5 text-xs font-bold ${className}`}
+      className={`kore-metric motion-surface relative flex h-35 flex-col justify-around rounded-2xl border border-white/10 bg-[#061639] p-4.5 text-xs font-bold ${className}`}
     >
       <p className={styles.label}>{label}</p>
       <p className={`text-3xl font-extrabold ${styles.value}`}>{value}</p>

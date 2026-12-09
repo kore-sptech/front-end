@@ -62,7 +62,7 @@ export default function TransactionsTable({
   const lastIndex = Math.min(page * pageSize, total);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-800 bg-[#061639]/50">
+    <div className="kore-table motion-surface overflow-hidden rounded-2xl border border-gray-800 bg-[#061639]/50">
       <div className="overflow-x-auto">
         <table className="w-full text-left">
           <thead>
@@ -87,7 +87,7 @@ export default function TransactionsTable({
               return (
                 <tr
                   key={transaction.id}
-                  className="group transition-colors hover:bg-white/5"
+                  className="motion-table-row group transition-colors hover:bg-white/5"
                 >
                   <td className="px-8 py-5">
                     <div className="flex items-center gap-4">

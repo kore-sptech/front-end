@@ -1,3 +1,4 @@
+import Form from "../molecules/Form";
 import Button from "../atoms/Button";
 import Control from "../atoms/Control";
 import Field from "../atoms/Field";
@@ -50,7 +51,6 @@ export default function StockEntryModal({
           <Button
             type="submit"
             form="stock-entry-form"
-            disabled={!form.isValid}
             loading={form.isSaving}
             loadingLabel="Salvando..."
           >
@@ -59,7 +59,7 @@ export default function StockEntryModal({
         </>
       }
     >
-      <form id="stock-entry-form" onSubmit={submit} className="flex flex-col gap-4">
+      <Form id="stock-entry-form" onSubmit={submit} className="flex flex-col gap-4">
         <Field label="Quantidade" error={form.errors.quantity}>
           <Control
             type="number"
@@ -110,7 +110,7 @@ export default function StockEntryModal({
             Novo item comprado (gera despesa no financeiro)
           </span>
         </label>
-      </form>
+      </Form>
     </Modal>
   );
 }

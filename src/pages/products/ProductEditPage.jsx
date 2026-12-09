@@ -47,15 +47,15 @@ export default function ProductEditPage() {
     [id, location.state],
   );
 
-const productName = useProductName(id, {
+  const productName = useProductName(id, {
     initialName: location.state?.nome ?? "",
   });
 
   return (
-    <main className="relative h-full w-full overflow-y-auto bg-[#000C24]">
+    <main className="kore-page relative h-full w-full overflow-y-auto bg-[#000C24]">
       <AmbientGlow topRight bottomLeft />
 
-      <div className="relative flex flex-col gap-2 p-6">
+      <div className="kore-form-header relative flex flex-col gap-2">
         <h1 className="text-4xl font-bold text-[#DAE2FF]">EDITAR PRODUTO</h1>
         <span className="block h-1 w-12 rounded-3xl bg-[#48DCFC]" />
         <Breadcrumbs
@@ -67,7 +67,7 @@ const productName = useProductName(id, {
         />
       </div>
 
-      <div className="relative flex flex-1 justify-center px-6 pb-6">
+      <div className="relative flex flex-1 justify-center">
         <ProductForm
           key={id}
           produto={product}

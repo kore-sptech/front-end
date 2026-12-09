@@ -18,6 +18,8 @@ import {
   criarAgendamento,
 } from "../../services/agendamentos";
 import { enviarFoto } from "../../services/fotos";
+import { listarProdutos } from "../../services/produtos";
+import { getSession } from "../../utils/auth";
 import { flattenMaterialItemIds, groupStockByProduct } from "./materials";
 import { isSessionValid, validateSession } from "./sessionValidation";
 import { handleApiError } from "../../utils/errorHandler";
@@ -47,7 +49,9 @@ function buildInitialState(session) {
   let durationMinutes = DEFAULT_DURATION_MIN;
 
   if (de && ate) {
-    const diff = Math.round((new Date(ate).getTime() - new Date(de).getTime()) / 60_000);
+    const diff = Math.round(
+      (new Date(ate).getTime() - new Date(de).getTime()) / 60_000,
+    );
     if (diff > 0) durationMinutes = diff;
   }
 
@@ -75,13 +79,19 @@ function buildInitialState(session) {
  * @param {() => void} [options.onSaved] Disparado após criar/atualizar.
  * @returns {object} API consumida pelo organismo `SessionModal`.
  */
-export function useSessionForm({ session = null, isOpen = false, onSaved } = {}) {
+export function useSessionForm({
+  session = null,
+  isOpen = false,
+  onSaved,
+} = {}) {
   const isEditing = Boolean(session?.id);
 
   const initial = useMemo(() => buildInitialState(session), [session]);
 
   const [fields, setFields] = useState(initial.fields);
-  const [durationMinutes, setDurationMinutes] = useState(initial.durationMinutes);
+  const [durationMinutes, setDurationMinutes] = useState(
+    initial.durationMinutes,
+  );
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [materials, setMaterials] = useState([]);
@@ -121,8 +131,19 @@ export function useSessionForm({ session = null, isOpen = false, onSaved } = {})
   const loadMaterials = useCallback(async (sessionId) => {
     try {
       const { data } = await listarEstoqueDoAgendamento(sessionId);
-      return data?.length ? groupStockByProduct(data) : [];
-    } catch {
+      if (!Array.isArray(data) || !data.length) return [];
+      const needsProducts = data.some(
+        (item) => item.produtoId == null && item.produto?.id == null,
+      );
+      if (!needsProducts) return groupStockByProduct(data);
+      const { usuarioId } = getSession();
+      const { data: products } = await listarProdutos(usuarioId);
+      return groupStockByProduct(data, Array.isArray(products) ? products : []);
+    } catch (error) {
+      handleApiError(
+        error,
+        "Não foi possível identificar os materiais da sessão.",
+      );
       return [];
     }
   }, []);
@@ -246,14 +267,14 @@ export function useSessionForm({ session = null, isOpen = false, onSaved } = {})
     setTouched(allKeys.reduce((acc, key) => ({ ...acc, [key]: true }), {}));
 
     const validationErrors = validateSession(fields, durationMinutes);
+
+    if (hasNoImage) {
+      validationErrors.referencias = "Adicione ao menos uma referência visual";
+    }
+
     setErrors(validationErrors);
 
     if (Object.keys(validationErrors).length > 0) return false;
-
-    if (hasNoImage) {
-      stopImagesShaking();
-      return false;
-    }
 
     setIsSaving(true);
 
@@ -276,7 +297,9 @@ export function useSessionForm({ session = null, isOpen = false, onSaved } = {})
 
         await Promise.all([
           ...itemsToRemove.map((itemId) => desassociarItemEstoque(itemId)),
-          ...itemsToAdd.map((itemId) => associarItemEstoque(itemId, session.id)),
+          ...itemsToAdd.map((itemId) =>
+            associarItemEstoque(itemId, session.id),
+          ),
         ]);
       } else {
         const { data: created } = await criarAgendamento(payload);
@@ -314,7 +337,6 @@ export function useSessionForm({ session = null, isOpen = false, onSaved } = {})
     materials,
     onSaved,
     session,
-    stopImagesShaking,
   ]);
 
   const addMaterial = useCallback((material) => {

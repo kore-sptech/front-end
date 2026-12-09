@@ -40,7 +40,7 @@ export default function SessionToast({
   };
 
   return (
-    <div className="w-[360px] overflow-hidden rounded-2xl border border-gray-800 bg-[#061639]/95 shadow-2xl shadow-black/60 backdrop-blur-sm">
+    <div className="kore-toast w-[360px] overflow-hidden rounded-2xl border border-gray-800 bg-[#061639]/95 shadow-2xl shadow-black/60 backdrop-blur-sm">
       <div className="h-[3px] w-full bg-gradient-to-r from-[#48DCFC] to-[#0CC0DF]" />
 
       <div className="flex flex-col gap-4 p-5">

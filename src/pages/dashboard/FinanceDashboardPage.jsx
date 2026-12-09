@@ -31,7 +31,7 @@ export default function FinanceDashboardPage() {
   };
 
   return (
-    <main className="h-full w-full overflow-auto bg-[#000C24] p-6 text-white">
+    <main className="kore-page kore-finance-page h-full w-full overflow-auto bg-[#000C24] p-6 text-white">
       <PageHeader
         title="RELATÓRIO FINANCEIRO"
         actions={
@@ -41,7 +41,7 @@ export default function FinanceDashboardPage() {
         }
       />
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="kore-finance-grid motion-stagger grid grid-cols-1 gap-6 lg:grid-cols-12">
         <BalanceCard metrics={metrics} />
         <CashflowCards metrics={metrics} />
         <CategoryChart expenses={metrics?.gastosPorCategoria} />

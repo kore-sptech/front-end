@@ -11,7 +11,7 @@ export default function TimeColumn() {
   );
 
   return (
-    <div className="flex w-20 shrink-0 flex-col">
+    <div className="kore-time-column flex w-20 shrink-0 flex-col">
       {times.map((time) => (
         <div
           key={time}
