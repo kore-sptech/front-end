@@ -8,6 +8,10 @@ export function listarProdutos(usuarioId) {
   return api.get(`/produtos/${usuarioId}`);
 }
 
+export function listarProdutosPaginado(usuarioId, parametros = {}) {
+  return api.get(`/produtos/${usuarioId}/paginado`, { params: parametros });
+}
+
 export function listarCategorias(usuarioId) {
   return api.get(`/categorias/${usuarioId}`);
 }
